@@ -1,0 +1,30 @@
+{
+  "name": "slate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Film shoot planner: shots to a drag-and-drop shoot day to an A4 call sheet, checked against sun times and the weather forecast.",
+  "license": "MIT",
+  "author": "Siddhanta Shrestha",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sianshrestha/slate.git"
+  },
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "6.0.3"
+  }
+}

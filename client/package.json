@@ -1,0 +1,11 @@
+{
+  "name": "@slate/client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "React single-page app for planning shoot days and printing call sheets.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}
