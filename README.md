@@ -1,5 +1,7 @@
 # Slate
 
+[![CI](https://github.com/sianshrestha/slate/actions/workflows/ci.yml/badge.svg)](https://github.com/sianshrestha/slate/actions/workflows/ci.yml)
+
 **Plan the shoot, print the call sheet, and know before you go whether the light and the weather will hold.**
 
 Slate is a shoot planner for small film crews. You break a project into scenes and shots, drag the
