@@ -23,8 +23,10 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present",
+    "typecheck": "tsc --noEmit -p tsconfig.json && npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "build": "npm run build --workspaces --if-present",
     "db:generate": "npm run db:generate -w @slate/server",
     "db:migrate": "npm run db:migrate -w @slate/server",
@@ -42,6 +44,7 @@
     "@commitlint/config-conventional": "21.3.0",
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.5",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-jsdoc": "65.8.8",
@@ -52,7 +55,9 @@
     "lint-staged": "17.7.0",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.76.0"
+    "typescript-eslint": "8.76.0",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
   },
   "overrides": {
     "eslint-plugin-jsx-a11y": {
