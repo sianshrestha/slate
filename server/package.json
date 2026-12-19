@@ -1,0 +1,11 @@
+{
+  "name": "@slate/server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Express 5 API: layered routes, controllers, services, repositories and a pure domain.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}
