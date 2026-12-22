@@ -8,9 +8,7 @@ import type { Request, Response } from 'express';
 import { currentUserId } from '../middleware/requireAuth.js';
 import { endSession, startSession } from '../middleware/session.js';
 import type { AuthService } from '../services/authService.js';
-
-/** Request with a validated body of type `Body`. */
-type BodyRequest<Body> = Request<Record<string, string>, unknown, Body>;
+import type { BodyRequest } from './http.js';
 
 /** Handlers of the authentication endpoints. */
 export interface AuthController {
