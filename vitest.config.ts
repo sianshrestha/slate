@@ -1,0 +1,45 @@
+/**
+ * Vitest configuration for the monorepo. Each workspace is a test project; `npm test` runs all of
+ * them in one process and `npm run test:coverage` writes one combined report to `coverage/`.
+ * No test needs a database server or the internet: database tests use in-process PGlite.
+ */
+import { defaultServerConditions } from 'vite';
+import { defineConfig } from 'vitest/config';
+
+/** Resolve `@slate/shared` to its TypeScript source (the `source` export condition), not `dist/`. */
+const sourceFirst = ['source', ...defaultServerConditions];
+
+export default defineConfig({
+  resolve: { conditions: sourceFirst },
+  ssr: { resolve: { conditions: sourceFirst } },
+  test: {
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'shared',
+          root: './shared',
+          environment: 'node',
+          include: ['test/**/*.test.ts'],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'server',
+          root: './server',
+          environment: 'node',
+          include: ['test/**/*.test.ts'],
+        },
+      },
+    ],
+    passWithNoTests: true,
+    coverage: {
+      provider: 'v8',
+      include: ['shared/src/**/*.ts', 'server/src/**/*.ts'],
+      exclude: ['**/migrations/**'],
+      reporter: ['text', 'html'],
+      reportsDirectory: 'coverage',
+    },
+  },
+});

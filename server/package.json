@@ -6,6 +6,19 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "db:generate": "NODE_OPTIONS=--conditions=source drizzle-kit generate",
+    "db:migrate": "tsx --conditions=source --env-file-if-exists=../.env src/db/migrate.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@slate/shared": "0.1.0",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11",
+    "tsx": "4.23.16"
   }
 }
