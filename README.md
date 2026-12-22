@@ -15,7 +15,8 @@ University of Applied Sciences.
 
 ## Status
 
-Early development. The repository currently contains the monorepo scaffold and tooling only.
+Early development. The database schema and the account API (register, log in, log out) are in place;
+the planner itself follows.
 
 ## Stack
 
@@ -40,6 +41,7 @@ Requirements so far: Node.js 24 LTS (see `.nvmrc`) and npm.
 npm install
 npm run lint
 npm run typecheck
+npm test             # needs no database server and no internet
 ```
 
 ## Decisions

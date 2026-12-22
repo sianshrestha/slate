@@ -19,6 +19,7 @@
     "node": ">=24.15.0"
   },
   "scripts": {
+    "dev": "npm run dev -w @slate/server",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
