@@ -1,0 +1,35 @@
+/**
+ * The real application on an in-process database, for API tests.
+ *
+ * @packageDocumentation
+ */
+import type { Express } from 'express';
+import { pino } from 'pino';
+import type pg from 'pg';
+import { createApp } from '../../src/app.js';
+import { createSessionStore } from '../../src/db/sessionStore.js';
+import type { TestDatabase } from './database.js';
+
+/** Signs cookies in tests. */
+const TEST_SECRET = 'test-secret-that-is-long-enough-for-anything';
+
+/**
+ * Creates the application with the production session store. Every app has its own rate-limit
+ * counters, so create one per test.
+ *
+ * @param database - Test database, also used for the sessions.
+ * @returns The Express app for Supertest.
+ */
+export function createTestApp(database: TestDatabase): Express {
+  const { db, client } = database;
+  const logger = pino({ level: 'silent' });
+  const pool = {
+    query: (text: string, values: unknown[]) => client.query(text, values),
+  } as unknown as Pick<pg.Pool, 'query'>;
+  return createApp({
+    db,
+    sessionStore: createSessionStore(pool, logger),
+    sessionSecret: TEST_SECRET,
+    logger,
+  });
+}

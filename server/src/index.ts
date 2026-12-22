@@ -1,6 +1,43 @@
 /**
- * Entry point of `@slate/server`, the Express API.
+ * Entry point of `@slate/server`: reads the configuration, connects to PostgreSQL and listens.
  *
  * @packageDocumentation
  */
-export {};
+import { pino } from 'pino';
+import { createApp } from './app.js';
+import { loadConfig } from './config/env.js';
+import { connectDatabase } from './db/client.js';
+import { createSessionStore } from './db/sessionStore.js';
+
+const logger = pino();
+
+try {
+  const config = loadConfig(process.env);
+  const { db, pool } = connectDatabase(config.databaseUrl);
+  // Without a listener, a dropped idle connection would crash the process.
+  pool.on('error', (error) => logger.error({ err: error }, 'Idle database connection failed'));
+
+  const app = createApp({
+    db,
+    sessionStore: createSessionStore(pool, logger),
+    sessionSecret: config.sessionSecret,
+    logger,
+  });
+
+  const server = app.listen(config.port, (error) => {
+    if (error) {
+      logger.fatal({ err: error }, 'Could not start the server');
+      process.exit(1);
+    }
+    logger.info(`Slate API listening on http://localhost:${config.port}`);
+  });
+
+  const shutDown = () => {
+    server.close(() => void pool.end());
+  };
+  process.once('SIGINT', shutDown);
+  process.once('SIGTERM', shutDown);
+} catch (error: unknown) {
+  logger.fatal(error instanceof Error ? error.message : 'Could not start the server');
+  process.exitCode = 1;
+}
