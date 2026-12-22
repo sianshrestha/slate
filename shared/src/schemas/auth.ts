@@ -4,6 +4,7 @@
  * @packageDocumentation
  */
 import { z } from 'zod';
+import { requiredText } from './text.js';
 
 /**
  * Allowed password length. Length is the only rule (no forced symbols or digits); the upper limit
@@ -27,11 +28,7 @@ export const registerSchema = z.object({
     .string()
     .min(PASSWORD_LENGTH.min, `Use at least ${PASSWORD_LENGTH.min} characters.`)
     .max(PASSWORD_LENGTH.max, `Use at most ${PASSWORD_LENGTH.max} characters.`),
-  displayName: z
-    .string()
-    .trim()
-    .min(1, 'Enter your name.')
-    .max(DISPLAY_NAME_MAX, `Use at most ${DISPLAY_NAME_MAX} characters.`),
+  displayName: requiredText(DISPLAY_NAME_MAX, 'Enter your name.'),
 });
 
 /**
