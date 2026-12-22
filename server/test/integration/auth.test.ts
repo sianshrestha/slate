@@ -4,6 +4,7 @@ import type { Express } from 'express';
 import request, { type Response } from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { sessions, users } from '../../src/db/schema.js';
+import { apiError } from '../helpers/api.js';
 import { createTestApp } from '../helpers/app.js';
 import { createTestDatabase, type TestDatabase } from '../helpers/database.js';
 
@@ -35,16 +36,6 @@ function sessionCookie(response: Response): string {
   return header?.find((cookie) => cookie.startsWith('slate.sid=')) ?? '';
 }
 
-/**
- * Reads the error code of a response, checking that the body has the API's error format.
- *
- * @param response - Supertest response.
- * @returns The error code.
- */
-function errorCode(response: Response): string {
-  return apiErrorSchema.parse(response.body).error.code;
-}
-
 describe('POST /api/auth/register', () => {
   it('creates the account, logs it in and never returns the password hash', async () => {
     const agent = request.agent(app);
@@ -68,7 +59,7 @@ describe('POST /api/auth/register', () => {
       .send({ ...MIRA, email: 'MIRA@slate.test' });
 
     expect(response.status).toBe(409);
-    expect(errorCode(response)).toBe('CONFLICT');
+    expect(apiError(response).code).toBe('CONFLICT');
     expect(sessionCookie(response)).toBe('');
   });
 
@@ -127,7 +118,7 @@ describe('POST /api/auth/login', () => {
     const sixth = await request(app).post('/api/auth/login').send(LOGIN);
 
     expect(sixth.status).toBe(429);
-    expect(errorCode(sixth)).toBe('RATE_LIMITED');
+    expect(apiError(sixth).code).toBe('RATE_LIMITED');
     expect(Number(sixth.headers['retry-after'])).toBeGreaterThan(0);
   });
 
@@ -195,7 +186,7 @@ describe('access control', () => {
     async (path) => {
       const response = await request(app).get(path);
       expect(response.status).toBe(401);
-      expect(errorCode(response)).toBe('UNAUTHENTICATED');
+      expect(apiError(response).code).toBe('UNAUTHENTICATED');
       expect(sessionCookie(response)).toBe('');
       expect(await database.db.select().from(sessions)).toEqual([]);
     },
@@ -206,7 +197,7 @@ describe('access control', () => {
     await agent.post('/api/auth/register').send(MIRA).expect(201);
     const response = await agent.get('/api/does-not-exist');
     expect(response.status).toBe(404);
-    expect(errorCode(response)).toBe('NOT_FOUND');
+    expect(apiError(response).code).toBe('NOT_FOUND');
   });
 
   it('ends the login when the account no longer exists', async () => {
@@ -224,7 +215,7 @@ describe('request format and headers', () => {
       .set('Content-Type', 'application/json')
       .send('{"email":');
     expect(response.status).toBe(400);
-    expect(errorCode(response)).toBe('BAD_REQUEST');
+    expect(apiError(response).code).toBe('BAD_REQUEST');
   });
 
   it('does not accept form posts, which other sites could send', async () => {
