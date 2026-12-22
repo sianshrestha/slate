@@ -13,7 +13,7 @@ import { UnauthenticatedError } from '../errors.js';
  * @returns The user's ID.
  * @throws {UnauthenticatedError} If nobody is logged in.
  */
-export function currentUserId(req: Request): string {
+export function currentUserId(req: Pick<Request, 'session'>): string {
   const { userId } = req.session;
   if (userId === undefined) throw new UnauthenticatedError();
   return userId;

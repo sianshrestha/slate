@@ -10,14 +10,25 @@ import helmet from 'helmet';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import { createAuthController } from './controllers/authController.js';
+import { createProjectController } from './controllers/projectController.js';
+import { createSceneController } from './controllers/sceneController.js';
+import { createShotController } from './controllers/shotController.js';
 import type { Database } from './db/client.js';
 import { NotFoundError } from './errors.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { requireAuth } from './middleware/requireAuth.js';
 import { sessionMiddleware } from './middleware/session.js';
+import { createProjectRepository } from './repositories/projectRepository.js';
+import { createSceneRepository } from './repositories/sceneRepository.js';
+import { createShotRepository } from './repositories/shotRepository.js';
 import { createUserRepository } from './repositories/userRepository.js';
 import { authRoutes } from './routes/authRoutes.js';
+import { plannerRoutes } from './routes/plannerRoutes.js';
 import { createAuthService } from './services/authService.js';
+import { createOwnership } from './services/ownership.js';
+import { createProjectService } from './services/projectService.js';
+import { createSceneService } from './services/sceneService.js';
+import { createShotService } from './services/shotService.js';
 
 /** Everything the application needs from outside. */
 export interface AppDependencies {
@@ -85,6 +96,19 @@ export function createApp(deps: AppDependencies): Express {
 
   // Everything mounted below this line needs a login.
   api.use(requireAuth);
+
+  const projects = createProjectRepository(db);
+  const scenes = createSceneRepository(db);
+  const shots = createShotRepository(db);
+  const owned = createOwnership(projects, scenes, shots);
+  api.use(
+    plannerRoutes(
+      createProjectController(createProjectService(projects, owned)),
+      createSceneController(createSceneService(scenes, shots, owned)),
+      createShotController(createShotService(shots, owned)),
+    ),
+  );
+
   api.use(() => {
     throw new NotFoundError();
   });
