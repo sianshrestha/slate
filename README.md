@@ -15,8 +15,8 @@ University of Applied Sciences.
 
 ## Status
 
-Early development. The database schema and the account API (register, log in, log out) are in place;
-the planner itself follows.
+Early development. The database schema and the API for accounts, projects, scenes and shots are in
+place; shoot days and the user interface follow.
 
 ## Stack
 
