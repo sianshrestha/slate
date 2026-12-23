@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { localDate, localTime, toInstant } from '../src/index.js';
+import { addDays, localDate, localTime, toInstant } from '../src/index.js';
 
 const BERLIN = 'Europe/Berlin';
 
@@ -13,6 +13,16 @@ describe('localDate and localTime', () => {
   ])('%s in %s is %s %s', (instant, timezone, date, time) => {
     expect(localDate(new Date(instant), timezone)).toBe(date);
     expect(localTime(new Date(instant), timezone)).toBe(time);
+  });
+});
+
+describe('addDays', () => {
+  it.each([
+    ['2026-12-31', 1, '2027-01-01'],
+    ['2028-03-01', -1, '2028-02-29'],
+    ['2026-03-29', 1, '2026-03-30'], // clocks go forward in Berlin
+  ])('%s %i is %s', (date, days, expected) => {
+    expect(addDays(date, days)).toBe(expected);
   });
 });
 

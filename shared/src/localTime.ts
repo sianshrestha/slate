@@ -90,3 +90,16 @@ export function toInstant(date: string, time: string, timezone: string): Date {
   const after = withOffsetAt(asUtc + DAY_MS);
   return wallClock(after, timezone) === wanted ? after : before;
 }
+
+/**
+ * Moves a calendar date by whole days.
+ *
+ * @param date - `YYYY-MM-DD`.
+ * @param days - Number of days, negative for earlier dates.
+ * @returns The resulting date.
+ */
+export function addDays(date: string, days: number): string {
+  const result = new Date(`${date}T00:00:00Z`);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
+}
