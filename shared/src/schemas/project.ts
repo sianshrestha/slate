@@ -30,6 +30,8 @@ export const projectSchema = z.object({
 export const projectSummarySchema = projectSchema.extend({
   /** Number of shots in all scenes of the project. */
   shotCount: z.int().nonnegative(),
+  /** Date of the next shoot day, today included; `null` if none is planned. */
+  nextShootDate: z.iso.date().nullable(),
 });
 
 /** Validated data of a new project. */
