@@ -8,8 +8,10 @@ import { createApp } from './app.js';
 import { loadConfig } from './config/env.js';
 import { connectDatabase } from './db/client.js';
 import { createSessionStore } from './db/sessionStore.js';
+import { createPlaceSearch } from './integrations/openMeteo/places.js';
 
 const logger = pino();
+const clock = () => new Date();
 
 try {
   const config = loadConfig(process.env);
@@ -21,6 +23,8 @@ try {
     db,
     sessionStore: createSessionStore(pool, logger),
     sessionSecret: config.sessionSecret,
+    places: createPlaceSearch(clock),
+    clock,
     logger,
   });
 

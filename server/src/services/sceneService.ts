@@ -8,7 +8,6 @@ import {
   type CreateSceneInput,
   type Scene,
   type SceneWithShots,
-  type Shot,
   type UpdateSceneInput,
 } from '@slate/shared';
 import { isUniqueViolation } from '../db/errors.js';
@@ -49,7 +48,9 @@ export function createSceneService(
         scenes.listByProject(projectId),
         shots.listByProject(projectId),
       ]);
-      const shotsByScene = new Map<string, Shot[]>(sceneRows.map((scene) => [scene.id, []]));
+      const shotsByScene = new Map<string, SceneWithShots['shots']>(
+        sceneRows.map((scene) => [scene.id, []]),
+      );
       for (const shot of shotRows.sort((a, b) => compareSlateCodes(a.code, b.code))) {
         shotsByScene.get(shot.sceneId)?.push(shot);
       }

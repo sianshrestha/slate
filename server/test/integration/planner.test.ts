@@ -21,7 +21,20 @@ import {
   scheduleShot,
 } from '../helpers/factories.js';
 
+const DEUTZ_POINT = {
+  name: 'Köln-Deutz',
+  latitude: 50.9375,
+  longitude: 6.975,
+  timezone: 'Europe/Berlin',
+};
 const SCENE = { number: '4', setting: 'EXT', timeOfDay: 'DAY', locationName: 'Rheinboulevard' };
+const DAY = {
+  date: '2026-12-14',
+  callTime: '08:00',
+  shootingStarts: '09:00',
+  locationLabel: 'Riverside',
+  place: DEUTZ_POINT,
+};
 const SHOT = { code: '4A', size: 'WS', estMinutes: 30 };
 
 let database: TestDatabase;
@@ -40,15 +53,16 @@ beforeEach(async () => {
 });
 
 /**
- * Inserts a project of Mira's with one scene and one shot.
+ * Inserts a project of Mira's with one scene, one shot and one shoot day.
  *
- * @returns The three rows.
+ * @returns The rows.
  */
 async function plan() {
   const project = await insertProject(database.db, mira.id);
   const scene = await insertScene(database.db, project.id);
   const shot = await insertShot(database.db, scene.id);
-  return { project, scene, shot };
+  const day = await insertShootDay(database.db, project.id);
+  return { project, scene, shot, day };
 }
 
 describe('projects', () => {
@@ -207,8 +221,7 @@ describe('shots', () => {
   });
 
   it('takes a deleted shot off the schedule', async () => {
-    const { project, shot } = await plan();
-    const day = await insertShootDay(database.db, project.id);
+    const { shot, day } = await plan();
     await scheduleShot(database.db, day.id, shot.id, 0);
 
     await mira.agent.delete(`/api/shots/${shot.id}`).expect(204);
@@ -218,24 +231,31 @@ describe('shots', () => {
 });
 
 describe('access', () => {
-  type Ids = Record<'project' | 'scene' | 'shot', string>;
-  /** Every endpoint that addresses a project, scene or shot, with a valid body. */
-  const ENDPOINTS: ['get' | 'post' | 'patch' | 'delete', (ids: Ids) => string, object?][] = [
-    ['get', (ids) => `/api/projects/${ids.project}`],
-    ['patch', (ids) => `/api/projects/${ids.project}`, { title: 'Taken over' }],
-    ['delete', (ids) => `/api/projects/${ids.project}`],
-    ['get', (ids) => `/api/projects/${ids.project}/scenes`],
-    ['post', (ids) => `/api/projects/${ids.project}/scenes`, { ...SCENE, number: '99' }],
-    ['patch', (ids) => `/api/scenes/${ids.scene}`, { number: '99' }],
-    ['delete', (ids) => `/api/scenes/${ids.scene}`],
-    ['post', (ids) => `/api/scenes/${ids.scene}/shots`, { ...SHOT, code: '99' }],
-    ['patch', (ids) => `/api/shots/${ids.shot}`, { status: 'DONE' }],
-    ['delete', (ids) => `/api/shots/${ids.shot}`],
-  ];
+  type Ids = Record<'project' | 'scene' | 'shot' | 'day', string>;
+  /** Every endpoint that addresses planning data by ID, with a valid body. */
+  const ENDPOINTS: ['get' | 'post' | 'put' | 'patch' | 'delete', (ids: Ids) => string, object?][] =
+    [
+      ['get', (ids) => `/api/projects/${ids.project}`],
+      ['patch', (ids) => `/api/projects/${ids.project}`, { title: 'Taken over' }],
+      ['delete', (ids) => `/api/projects/${ids.project}`],
+      ['get', (ids) => `/api/projects/${ids.project}/scenes`],
+      ['post', (ids) => `/api/projects/${ids.project}/scenes`, { ...SCENE, number: '99' }],
+      ['patch', (ids) => `/api/scenes/${ids.scene}`, { number: '99' }],
+      ['delete', (ids) => `/api/scenes/${ids.scene}`],
+      ['post', (ids) => `/api/scenes/${ids.scene}/shots`, { ...SHOT, code: '99' }],
+      ['patch', (ids) => `/api/shots/${ids.shot}`, { status: 'DONE' }],
+      ['delete', (ids) => `/api/shots/${ids.shot}`],
+      ['get', (ids) => `/api/projects/${ids.project}/days`],
+      ['post', (ids) => `/api/projects/${ids.project}/days`, DAY],
+      ['get', (ids) => `/api/days/${ids.day}`],
+      ['patch', (ids) => `/api/days/${ids.day}`, { locationLabel: 'Elsewhere' }],
+      ['delete', (ids) => `/api/days/${ids.day}`],
+      ['put', (ids) => `/api/days/${ids.day}/shots`, { shotIds: [] }],
+    ];
   const named = ENDPOINTS.map(
     ([method, url, body]) =>
       [
-        `${method.toUpperCase()} ${url({ project: ':project', scene: ':scene', shot: ':shot' })}`,
+        `${method.toUpperCase()} ${url({ project: ':project', scene: ':scene', shot: ':shot', day: ':day' })}`,
         method,
         url,
         body,
@@ -245,26 +265,29 @@ describe('access', () => {
   /**
    * Reads all planning data.
    *
-   * @returns Projects, scenes and shots.
+   * @returns Projects, scenes, shots, days and the schedule.
    */
   const snapshot = async () => [
     await database.db.select().from(projects),
     await database.db.select().from(scenes),
     await database.db.select().from(shots),
+    await database.db.select().from(shootDays),
+    await database.db.select().from(dayShots),
   ];
 
   it.each(named)(
     'T-OWN-02: %s of another user looks like a missing one',
     async (_name, method, url, body) => {
-      const { project, scene, shot } = await plan();
+      const { project, scene, shot, day } = await plan();
+      await scheduleShot(database.db, day.id, shot.id, 0);
       const before = await snapshot();
       const intruder = await registerUser(app);
 
       const foreign = await intruder.agent[method](
-        url({ project: project.id, scene: scene.id, shot: shot.id }),
+        url({ project: project.id, scene: scene.id, shot: shot.id, day: day.id }),
       ).send(body);
       const missing = await intruder.agent[method](
-        url({ project: randomUUID(), scene: randomUUID(), shot: randomUUID() }),
+        url({ project: randomUUID(), scene: randomUUID(), shot: randomUUID(), day: randomUUID() }),
       ).send(body);
 
       expect(foreign.status).toBe(404);
@@ -276,17 +299,18 @@ describe('access', () => {
 
   it.each(named)('%s with a malformed ID is 404', async (_name, method, url, body) => {
     const response = await mira.agent[method](
-      url({ project: 'x', scene: "1'--", shot: '42' }),
+      url({ project: 'x', scene: "1'--", shot: '42', day: 'today' }),
     ).send(body);
     expect(response.status).toBe(404);
     expect(apiError(response).code).toBe('NOT_FOUND');
   });
 
   it.each(named)('%s without a login is 401', async (_name, method, url, body) => {
-    const { project, scene, shot } = await plan();
+    const { project, scene, shot, day } = await plan();
+    await scheduleShot(database.db, day.id, shot.id, 0);
     const before = await snapshot();
     await request(app)
-      [method](url({ project: project.id, scene: scene.id, shot: shot.id }))
+      [method](url({ project: project.id, scene: scene.id, shot: shot.id, day: day.id }))
       .send(body)
       .expect(401);
     expect(await snapshot()).toEqual(before);

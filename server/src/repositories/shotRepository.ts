@@ -5,7 +5,7 @@
  */
 import { eq, getTableColumns } from 'drizzle-orm';
 import type { Database } from '../db/client.js';
-import { projects, scenes, shots } from '../db/schema.js';
+import { dayShots, projects, scenes, shootDays, shots } from '../db/schema.js';
 
 /** A stored shot. */
 export type ShotRow = typeof shots.$inferSelect;
@@ -14,10 +14,13 @@ export type NewShot = Omit<typeof shots.$inferInsert, 'id'>;
 /** Columns of a shot that can be changed. */
 export type ShotChanges = Partial<Omit<NewShot, 'sceneId'>>;
 
+/** A shot with the shoot day it is scheduled on, if any. */
+export type ListedShot = ShotRow & { scheduledOn: { dayId: string; date: string } | null };
+
 /** Reads and writes shots. */
 export interface ShotRepository {
-  /** Lists the shots of all scenes of a project, in no particular order. */
-  listByProject: (projectId: string) => Promise<ShotRow[]>;
+  /** Lists a project's shots with the day each is scheduled on, in no particular order. */
+  listByProject: (projectId: string) => Promise<ListedShot[]>;
   /** Finds a shot by ID, together with the user who owns its project. */
   findWithOwner: (id: string) => Promise<{ shot: ShotRow; ownerId: string } | undefined>;
   /** Inserts a shot; rejects with a unique violation if its code is taken in the scene. */
@@ -38,9 +41,14 @@ export function createShotRepository(db: Database): ShotRepository {
   return {
     listByProject(projectId) {
       return db
-        .select(getTableColumns(shots))
+        .select({
+          ...getTableColumns(shots),
+          scheduledOn: { dayId: shootDays.id, date: shootDays.date },
+        })
         .from(shots)
         .innerJoin(scenes, eq(scenes.id, shots.sceneId))
+        .leftJoin(dayShots, eq(dayShots.shotId, shots.id))
+        .leftJoin(shootDays, eq(shootDays.id, dayShots.shootDayId))
         .where(eq(scenes.projectId, projectId));
     },
     async findWithOwner(id) {

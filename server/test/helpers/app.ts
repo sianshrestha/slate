@@ -6,7 +6,7 @@
 import type { Express } from 'express';
 import { pino } from 'pino';
 import type pg from 'pg';
-import { createApp } from '../../src/app.js';
+import { createApp, type AppDependencies } from '../../src/app.js';
 import { createSessionStore } from '../../src/db/sessionStore.js';
 import type { TestDatabase } from './database.js';
 
@@ -18,9 +18,14 @@ const TEST_SECRET = 'test-secret-that-is-long-enough-for-anything';
  * counters, so create one per test.
  *
  * @param database - Test database, also used for the sessions.
+ * @param overrides - Dependencies a test controls. By default the place search fails, so no test
+ * can reach the internet by accident.
  * @returns The Express app for Supertest.
  */
-export function createTestApp(database: TestDatabase): Express {
+export function createTestApp(
+  database: TestDatabase,
+  overrides: Partial<Pick<AppDependencies, 'places' | 'clock'>> = {},
+): Express {
   const { db, client } = database;
   const logger = pino({ level: 'silent' });
   const pool = {
@@ -30,6 +35,9 @@ export function createTestApp(database: TestDatabase): Express {
     db,
     sessionStore: createSessionStore(pool, logger),
     sessionSecret: TEST_SECRET,
+    places: { search: () => Promise.reject(new Error('No place search in this test')) },
+    clock: () => new Date(),
     logger,
+    ...overrides,
   });
 }

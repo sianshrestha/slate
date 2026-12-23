@@ -35,8 +35,12 @@ export const sceneSchema = z.object({
 
 /** A scene with its shots, as listed by `GET /api/projects/:projectId/scenes`. */
 export const sceneWithShotsSchema = sceneSchema.extend({
-  /** The shots, ordered by code. */
-  shots: z.array(shotSchema),
+  /** The shots, ordered by code, each with the shoot day it is scheduled on. */
+  shots: z.array(
+    shotSchema.extend({
+      scheduledOn: z.object({ dayId: z.uuid(), date: z.iso.date() }).nullable(),
+    }),
+  ),
 });
 
 /** Validated data of a new scene. */
