@@ -24,3 +24,4 @@ and are not repeated here.
 | [0018](0018-optimistic-updates-with-tanstack-query.md)   | Optimistic updates via TanStack Query                         |
 | [0019](0019-git-workflow.md)                             | Feature branches, pull requests, Conventional Commits         |
 | [0026](0026-tooling-versions.md)                         | Node.js 24 LTS, TypeScript 6.0, ESLint 10                     |
+| [0027](0027-times-of-a-shoot-day.md)                     | Times of a shoot day belong to the date of the call           |
