@@ -13,3 +13,4 @@ export * from './schemas/scene.js';
 export * from './schemas/shootDay.js';
 export * from './schemas/shot.js';
 export * from './slateOrder.js';
+export * from './timeline.js';
