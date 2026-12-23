@@ -42,6 +42,8 @@ export default defineConfig({
       exclude: ['**/migrations/**'],
       reporter: ['text', 'html'],
       reportsDirectory: 'coverage',
+      // The shared logic is what the warnings and the call sheet rely on.
+      thresholds: { 'shared/src/**': { lines: 85 } },
     },
   },
 });

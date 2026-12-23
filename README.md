@@ -15,8 +15,9 @@ University of Applied Sciences.
 
 ## Status
 
-Early development. The API covers accounts, projects, scenes, shots, shoot days and the place
-search; the timeline, the daylight and weather check and the user interface follow.
+Early development. The API covers accounts, projects, scenes, shots, shoot days with their
+computed timeline, and the place search; the daylight and weather check and the user interface
+follow.
 
 ## Stack
 

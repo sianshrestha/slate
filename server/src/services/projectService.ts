@@ -3,13 +3,13 @@
  *
  * @packageDocumentation
  */
-import type {
-  CreateProjectInput,
-  Project,
-  ProjectSummary,
-  UpdateProjectInput,
+import {
+  localDate,
+  type CreateProjectInput,
+  type Project,
+  type ProjectSummary,
+  type UpdateProjectInput,
 } from '@slate/shared';
-import { localDate } from '../domain/localDate.js';
 import { NotFoundError } from '../errors.js';
 import type { ProjectRepository, ProjectRow } from '../repositories/projectRepository.js';
 import type { ShootDayRepository } from '../repositories/shootDayRepository.js';
