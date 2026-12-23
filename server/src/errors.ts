@@ -82,3 +82,15 @@ export class RateLimitedError extends AppError {
     super(429, 'RATE_LIMITED', 'Too many attempts. Please try again in a few minutes.');
   }
 }
+
+/** A service Slate depends on did not answer (503). */
+export class ServiceUnavailableError extends AppError {
+  /**
+   * Creates an unavailable error.
+   *
+   * @param message - Text for the user.
+   */
+  constructor(message: string) {
+    super(503, 'SERVICE_UNAVAILABLE', message);
+  }
+}
