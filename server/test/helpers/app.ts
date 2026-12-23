@@ -18,13 +18,13 @@ const TEST_SECRET = 'test-secret-that-is-long-enough-for-anything';
  * counters, so create one per test.
  *
  * @param database - Test database, also used for the sessions.
- * @param overrides - Dependencies a test controls. By default the place search fails, so no test
- * can reach the internet by accident.
+ * @param overrides - Dependencies a test controls. By default the place search and the
+ * forecast fail, so no test can reach the internet by accident.
  * @returns The Express app for Supertest.
  */
 export function createTestApp(
   database: TestDatabase,
-  overrides: Partial<Pick<AppDependencies, 'places' | 'clock'>> = {},
+  overrides: Partial<Pick<AppDependencies, 'places' | 'forecasts' | 'clock'>> = {},
 ): Express {
   const { db, client } = database;
   const logger = pino({ level: 'silent' });
@@ -36,6 +36,7 @@ export function createTestApp(
     sessionStore: createSessionStore(pool, logger),
     sessionSecret: TEST_SECRET,
     places: { search: () => Promise.reject(new Error('No place search in this test')) },
+    forecasts: { load: () => Promise.reject(new Error('No forecast in this test')) },
     clock: () => new Date(),
     logger,
     ...overrides,

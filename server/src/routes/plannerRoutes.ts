@@ -1,5 +1,5 @@
 /**
- * Routes of projects, scenes, shots, shoot days and the place search.
+ * Routes of projects, scenes, shots, shoot days, their conditions and the place search.
  *
  * @packageDocumentation
  */
@@ -15,6 +15,7 @@ import {
   updateShotSchema,
 } from '@slate/shared';
 import { Router } from 'express';
+import type { ConditionsController } from '../controllers/conditionsController.js';
 import type { PlaceController } from '../controllers/placeController.js';
 import type { ProjectController } from '../controllers/projectController.js';
 import type { SceneController } from '../controllers/sceneController.js';
@@ -32,6 +33,8 @@ export interface PlannerControllers {
   shots: ShotController;
   /** Shoot day handlers. */
   days: ShootDayController;
+  /** Conditions check handlers. */
+  conditions: ConditionsController;
   /** Place search handlers. */
   places: PlaceController;
 }
@@ -44,7 +47,7 @@ export interface PlannerControllers {
  * @returns The router to mount at `/api`, behind the login guard.
  */
 export function plannerRoutes(controllers: PlannerControllers): Router {
-  const { projects, scenes, shots, days, places } = controllers;
+  const { projects, scenes, shots, days, conditions, places } = controllers;
   const router = Router();
 
   router.get('/projects', projects.list);
@@ -68,6 +71,8 @@ export function plannerRoutes(controllers: PlannerControllers): Router {
   router.patch('/days/:dayId', validateBody(updateShootDaySchema), days.update);
   router.delete('/days/:dayId', days.remove);
   router.put('/days/:dayId/shots', validateBody(dayOrderSchema), days.setShots);
+
+  router.get('/days/:dayId/conditions', conditions.get);
 
   router.get('/places', places.search);
 
