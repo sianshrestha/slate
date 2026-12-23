@@ -13,6 +13,7 @@ export const ERROR_CODES = [
   'CONFLICT',
   'RATE_LIMITED',
   'BAD_REQUEST',
+  'SERVICE_UNAVAILABLE',
   'INTERNAL',
 ] as const;
 
