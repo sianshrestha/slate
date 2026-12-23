@@ -29,6 +29,8 @@ export default defineConfig({
           name: 'server',
           root: './server',
           environment: 'node',
+          // Starting PGlite and migrating it can exceed the default 10 s on a busy machine.
+          hookTimeout: 60_000,
           include: ['test/**/*.test.ts'],
         },
       },
