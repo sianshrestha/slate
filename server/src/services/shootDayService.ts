@@ -4,6 +4,7 @@
  * @packageDocumentation
  */
 import {
+  computeTimeline,
   START_BEFORE_CALL_MESSAGE,
   startsAfterCall,
   type CreateShootDayInput,
@@ -50,14 +51,16 @@ export interface ShootDayService {
  */
 export function createShootDayService(days: ShootDayRepository, owned: Ownership): ShootDayService {
   /**
-   * Adds the ordered shots to a day.
+   * Adds the ordered shots and their times to a day.
    *
    * @param day - The stored day.
    * @returns The day as the API returns it.
    */
   const withShots = async (day: ShootDayRow): Promise<ShootDayWithShots> => {
+    const shootDay = toShootDay(day);
     const rows = await days.listShots(day.id);
-    return { ...toShootDay(day), shots: rows.map(({ shot, scene }) => ({ ...shot, scene })) };
+    const shots = rows.map(({ shot, scene }) => ({ ...shot, scene }));
+    return { ...shootDay, shots, timeline: computeTimeline(shootDay, shots) };
   };
 
   return {

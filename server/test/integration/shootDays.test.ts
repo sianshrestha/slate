@@ -89,7 +89,11 @@ describe('shoot days', () => {
     expect(day).toMatchObject({ ...DAY, projectId, plannedWrap: null });
 
     const url = `/api/days/${day.id}`;
-    expect((await mira.agent.get(url).expect(200)).body).toEqual({ ...day, shots: [] });
+    expect((await mira.agent.get(url).expect(200)).body).toMatchObject({
+      ...day,
+      shots: [],
+      timeline: { entries: [], wrapTime: '14:00' },
+    });
 
     const place = {
       name: 'Lisbon',
@@ -160,6 +164,13 @@ describe('PUT /api/days/:dayId/shots', () => {
     ]);
     const day = shootDayWithShotsSchema.strict().parse(response.body);
     expect(day.shots.map((shot) => shot.code)).toEqual(['4C', '4A', '4B']);
+    // Three shots of 30 minutes, shooting starts at 14:00.
+    expect(day.timeline.entries.map((entry) => [entry.shotId, entry.startTime])).toEqual([
+      [c, '14:00'],
+      [a, '14:30'],
+      [b, '15:00'],
+    ]);
+    expect(day.timeline.wrapTime).toBe('15:30');
     expect(day.shots[0]?.scene).toMatchObject({ number: '4', setting: 'EXT' });
     expect((await mira.agent.get(`/api/days/${dayId}`)).body).toEqual(response.body);
   });

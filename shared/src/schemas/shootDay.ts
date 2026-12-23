@@ -4,6 +4,7 @@
  * @packageDocumentation
  */
 import { z } from 'zod';
+import { timelineSchema } from '../timeline.js';
 import { sceneSchema } from './scene.js';
 import { shotSchema } from './shot.js';
 import { patchOf, requiredText } from './text.js';
@@ -11,7 +12,7 @@ import { patchOf, requiredText } from './text.js';
 /** Most shots one day can hold; far above what a crew shoots in a day. */
 export const MAX_SHOTS_PER_DAY = 200;
 
-const localTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Enter a time as HH:MM.');
+const timeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Enter a time as HH:MM.');
 
 /**
  * Checks that a name is an IANA timezone this system knows. Fixed offsets such as `+01:00` are
@@ -45,11 +46,11 @@ const shootDayFields = z.object({
   /** Local calendar date of the call and the start of shooting. */
   date: z.iso.date('Enter a date.'),
   /** When the crew arrives, as local wall-clock time `HH:MM`. */
-  callTime: localTime,
+  callTime: timeOfDay,
   /** When the first shot starts; on the same date, not before the call. */
-  shootingStarts: localTime,
+  shootingStarts: timeOfDay,
   /** Planned end. A time earlier than the start of shooting means after midnight. */
-  plannedWrap: localTime.nullable(),
+  plannedWrap: timeOfDay.nullable(),
   /** Where the crew meets, in the planner's own words. */
   locationLabel: requiredText(200, 'Enter a location.'),
   place: weatherPointSchema,
@@ -94,9 +95,9 @@ export const shootDaySchema = z.object({
   id: z.uuid(),
   projectId: z.uuid(),
   date: z.iso.date(),
-  callTime: localTime,
-  shootingStarts: localTime,
-  plannedWrap: localTime.nullable(),
+  callTime: timeOfDay,
+  shootingStarts: timeOfDay,
+  plannedWrap: timeOfDay.nullable(),
   locationLabel: z.string(),
   place: z.object({
     name: z.string(),
@@ -112,9 +113,10 @@ export const shootDaySummarySchema = shootDaySchema.extend({
   shotCount: z.int().nonnegative(),
 });
 
-/** A shoot day with its shots in shooting order. */
+/** A shoot day with its shots in shooting order and their computed times. */
 export const shootDayWithShotsSchema = shootDaySchema.extend({
   shots: z.array(shotSchema.extend({ scene: sceneSchema })),
+  timeline: timelineSchema,
 });
 
 /** Validated data of a new shoot day. */
