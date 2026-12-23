@@ -26,3 +26,4 @@ and are not repeated here.
 | [0026](0026-tooling-versions.md)                         | Node.js 24 LTS, TypeScript 6.0, ESLint 10                     |
 | [0027](0027-times-of-a-shoot-day.md)                     | Times of a shoot day belong to the date of the call           |
 | [0028](0028-timeline-in-real-minutes.md)                 | The timeline counts real minutes                              |
+| [0029](0029-how-conditions-are-checked.md)               | How light and weather are compared with the plan              |
