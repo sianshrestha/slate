@@ -10,6 +10,7 @@ import helmet from 'helmet';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import { createAuthController } from './controllers/authController.js';
+import { createConditionsController } from './controllers/conditionsController.js';
 import { createPlaceController } from './controllers/placeController.js';
 import { createProjectController } from './controllers/projectController.js';
 import { createSceneController } from './controllers/sceneController.js';
@@ -17,6 +18,7 @@ import { createShootDayController } from './controllers/shootDayController.js';
 import { createShotController } from './controllers/shotController.js';
 import type { Database } from './db/client.js';
 import { NotFoundError } from './errors.js';
+import type { ForecastSource } from './integrations/openMeteo/forecast.js';
 import type { PlaceSearch } from './integrations/openMeteo/places.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { requireAuth } from './middleware/requireAuth.js';
@@ -26,10 +28,13 @@ import { createSceneRepository } from './repositories/sceneRepository.js';
 import { createShootDayRepository } from './repositories/shootDayRepository.js';
 import { createShotRepository } from './repositories/shotRepository.js';
 import { createUserRepository } from './repositories/userRepository.js';
+import { createWeatherCacheRepository } from './repositories/weatherCacheRepository.js';
 import { authRoutes } from './routes/authRoutes.js';
 import { plannerRoutes } from './routes/plannerRoutes.js';
 import { createAuthService } from './services/authService.js';
 import { createOwnership } from './services/ownership.js';
+import { createConditionsService } from './services/conditionsService.js';
+import { createForecastService } from './services/forecastService.js';
 import { createPlaceService } from './services/placeService.js';
 import { createProjectService } from './services/projectService.js';
 import { createSceneService } from './services/sceneService.js';
@@ -46,6 +51,8 @@ export interface AppDependencies {
   sessionSecret: string;
   /** Finds places for the weather point of a shoot day. */
   places: PlaceSearch;
+  /** Loads weather forecasts. */
+  forecasts: ForecastSource;
   /** Returns the current time. */
   clock: () => Date;
   /** Application log. */
@@ -59,7 +66,7 @@ export interface AppDependencies {
  * @returns The Express app, not yet listening.
  */
 export function createApp(deps: AppDependencies): Express {
-  const { db, sessionStore, sessionSecret, places, clock, logger } = deps;
+  const { db, sessionStore, sessionSecret, places, forecasts, clock, logger } = deps;
   const app = express();
 
   app.use(
@@ -112,12 +119,20 @@ export function createApp(deps: AppDependencies): Express {
   const shots = createShotRepository(db);
   const days = createShootDayRepository(db);
   const owned = createOwnership(projects, scenes, shots, days);
+  const dayService = createShootDayService(days, owned);
+  const forecastService = createForecastService(
+    forecasts,
+    createWeatherCacheRepository(db),
+    clock,
+    logger,
+  );
   api.use(
     plannerRoutes({
       projects: createProjectController(createProjectService(projects, days, owned, clock)),
       scenes: createSceneController(createSceneService(scenes, shots, owned)),
       shots: createShotController(createShotService(shots, owned)),
-      days: createShootDayController(createShootDayService(days, owned)),
+      days: createShootDayController(dayService),
+      conditions: createConditionsController(createConditionsService(dayService, forecastService)),
       places: createPlaceController(createPlaceService(places, logger)),
     }),
   );

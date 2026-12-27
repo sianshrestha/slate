@@ -248,6 +248,7 @@ describe('access', () => {
       ['get', (ids) => `/api/projects/${ids.project}/days`],
       ['post', (ids) => `/api/projects/${ids.project}/days`, DAY],
       ['get', (ids) => `/api/days/${ids.day}`],
+      ['get', (ids) => `/api/days/${ids.day}/conditions`],
       ['patch', (ids) => `/api/days/${ids.day}`, { locationLabel: 'Elsewhere' }],
       ['delete', (ids) => `/api/days/${ids.day}`],
       ['put', (ids) => `/api/days/${ids.day}/shots`, { shotIds: [] }],

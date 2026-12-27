@@ -7,7 +7,7 @@
  * @packageDocumentation
  */
 import { z } from 'zod';
-import { localTime, toInstant } from './localTime.js';
+import { addDays, localTime, toInstant } from './localTime.js';
 
 const MINUTE_MS = 60 * 1000;
 
@@ -117,18 +117,6 @@ export function computeTimeline(day: TimelineDay, shots: readonly TimelineShot[]
  */
 function plannedWrapInstant(day: TimelineDay): Date | null {
   if (day.plannedWrap === null) return null;
-  const date = day.plannedWrap < day.shootingStarts ? nextDate(day.date) : day.date;
+  const date = day.plannedWrap < day.shootingStarts ? addDays(day.date, 1) : day.date;
   return toInstant(date, day.plannedWrap, day.place.timezone);
-}
-
-/**
- * Returns the following calendar date.
- *
- * @param date - `YYYY-MM-DD`.
- * @returns The next date.
- */
-function nextDate(date: string): string {
-  const next = new Date(`${date}T00:00:00Z`);
-  next.setUTCDate(next.getUTCDate() + 1);
-  return next.toISOString().slice(0, 10);
 }

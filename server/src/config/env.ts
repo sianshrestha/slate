@@ -15,6 +15,9 @@ const envSchema = z
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'must be a postgres:// URL' }),
     SESSION_SECRET: z.string().default(DEVELOPMENT_SECRET),
+    OPEN_METEO_BASE_URL: z
+      .url({ protocol: /^https?$/, error: 'must be an http(s):// URL' })
+      .default('https://api.open-meteo.com'),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
@@ -37,6 +40,8 @@ export interface Config {
   databaseUrl: string;
   /** Key that signs session cookies. */
   sessionSecret: string;
+  /** Address of the weather forecast API. */
+  openMeteoBaseUrl: string;
 }
 
 /**
@@ -53,11 +58,12 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     const problems = result.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`);
     throw new Error(`Invalid configuration:\n${problems.join('\n')}`);
   }
-  const { NODE_ENV, PORT, DATABASE_URL, SESSION_SECRET } = result.data;
+  const { NODE_ENV, PORT, DATABASE_URL, SESSION_SECRET, OPEN_METEO_BASE_URL } = result.data;
   return {
     nodeEnv: NODE_ENV,
     port: PORT,
     databaseUrl: DATABASE_URL,
     sessionSecret: SESSION_SECRET,
+    openMeteoBaseUrl: OPEN_METEO_BASE_URL,
   };
 }

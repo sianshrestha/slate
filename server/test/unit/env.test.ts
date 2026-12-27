@@ -11,6 +11,16 @@ describe('loadConfig', () => {
     expect(config.sessionSecret.length).toBeGreaterThanOrEqual(32);
   });
 
+  it('uses the public weather API unless another address is set', () => {
+    expect(loadConfig({ DATABASE_URL }).openMeteoBaseUrl).toBe('https://api.open-meteo.com');
+    const OPEN_METEO_BASE_URL = 'http://localhost:4010';
+    const config = loadConfig({ DATABASE_URL, OPEN_METEO_BASE_URL });
+    expect(config.openMeteoBaseUrl).toBe(OPEN_METEO_BASE_URL);
+    expect(() => loadConfig({ DATABASE_URL, OPEN_METEO_BASE_URL: 'weather' })).toThrow(
+      /OPEN_METEO_BASE_URL/,
+    );
+  });
+
   it('treats empty variables as not set', () => {
     expect(loadConfig({ DATABASE_URL, PORT: '', SESSION_SECRET: '' }).port).toBe(3000);
   });
