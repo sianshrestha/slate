@@ -16,7 +16,8 @@ University of Applied Sciences.
 ## Status
 
 Early development. The API covers accounts, projects, scenes, shots, shoot days with their computed
-timeline, the daylight and weather check, and the place search; the user interface follows.
+timeline, the daylight and weather check, and the place search. The user interface has its frame and
+the list of projects; login and the planner follow.
 
 ## Stack
 
@@ -42,6 +43,13 @@ npm install
 npm run lint
 npm run typecheck
 npm test             # needs no database server and no internet
+```
+
+For development, with PostgreSQL running and the values of `.env.example` copied to `.env`:
+
+```bash
+npm run db:migrate
+npm run dev          # app on http://localhost:5173, API on http://localhost:3000
 ```
 
 ## Decisions
