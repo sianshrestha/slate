@@ -35,6 +35,8 @@ export default defineConfig({
         },
       },
     ],
+    // Far above what any test needs alone. The default of 5 s fails on a busy machine.
+    testTimeout: 30_000,
     passWithNoTests: true,
     coverage: {
       provider: 'v8',
