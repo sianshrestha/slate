@@ -34,13 +34,23 @@ export default defineConfig({
           include: ['test/**/*.test.ts'],
         },
       },
+      {
+        extends: true,
+        test: {
+          name: 'client',
+          root: './client',
+          environment: 'jsdom',
+          setupFiles: ['test/setup.ts'],
+          include: ['test/**/*.test.{ts,tsx}'],
+        },
+      },
     ],
     // Far above what any test needs alone. The default of 5 s fails on a busy machine.
     testTimeout: 30_000,
     passWithNoTests: true,
     coverage: {
       provider: 'v8',
-      include: ['shared/src/**/*.ts', 'server/src/**/*.ts'],
+      include: ['shared/src/**/*.ts', 'server/src/**/*.ts', 'client/src/**/*.{ts,tsx}'],
       exclude: ['**/migrations/**'],
       reporter: ['text', 'html'],
       reportsDirectory: 'coverage',

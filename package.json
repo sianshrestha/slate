@@ -19,7 +19,7 @@
     "node": ">=24.15.0"
   },
   "scripts": {
-    "dev": "npm run dev -w @slate/server",
+    "dev": "concurrently --kill-others --names server,client \"npm run dev -w @slate/server\" \"npm run dev -w @slate/client\"",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -46,6 +46,7 @@
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.5",
     "@vitest/coverage-v8": "5.1.2",
+    "concurrently": "10.1.0",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-jsdoc": "65.8.8",
