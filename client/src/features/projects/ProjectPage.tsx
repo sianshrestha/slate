@@ -11,11 +11,12 @@ import { ErrorState, LoadingState } from '../../components/states';
 import { Button } from '../../components/ui/button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { RequestError } from '../../lib/api';
+import { SceneList } from '../scenes/SceneList';
 import { ProjectDialog } from './ProjectDialog';
 import { useDeleteProject, useProject, useUpdateProject } from './useProjects';
 
 /**
- * Title and logline with the actions to change or delete the project.
+ * Title, logline and scenes, with the actions to change or delete the project.
  *
  * @returns The page.
  */
@@ -76,6 +77,7 @@ export function ProjectPage() {
           {logline}
         </p>
       )}
+      <SceneList projectId={projectId} />
       {open === 'edit' && (
         <ProjectDialog
           project={project.data}

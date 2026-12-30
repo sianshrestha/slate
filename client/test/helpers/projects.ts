@@ -14,13 +14,14 @@ export const deutz: ProjectSummary = {
 };
 
 /**
- * Lets the API answer the project list and each of its projects.
+ * Lets the API answer the project list and each of its projects, which have no scenes yet.
  *
  * @param projects - The projects.
  */
 export function projectsAnswer(...projects: ProjectSummary[]): void {
   api.use(
     http.get('/api/projects', () => HttpResponse.json(projects)),
+    http.get('/api/projects/:id/scenes', () => HttpResponse.json([])),
     http.get('/api/projects/:id', ({ params }) => {
       const found = projects.find((project) => project.id === params.id);
       return found
