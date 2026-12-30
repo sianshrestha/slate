@@ -30,3 +30,4 @@ and are not repeated here.
 | [0030](0030-client-foundation.md)                        | Design tokens and the foundation of the client                |
 | [0031](0031-login-and-dialogs-in-the-client.md)          | Login state and dialogs in the client                         |
 | [0032](0032-planning-a-day-in-the-client.md)             | Drag and drop, saving and messages in the day planner         |
+| [0033](0033-showing-light-and-weather.md)                | Light and weather in the planner and the list of days         |

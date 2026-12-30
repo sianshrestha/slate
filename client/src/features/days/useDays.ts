@@ -22,6 +22,7 @@ import {
 } from '@tanstack/react-query';
 import { z } from 'zod';
 import { request } from '../../lib/api';
+import { conditionsKey } from '../conditions/useConditions';
 
 /**
  * Where the cache keeps a shoot day with its shots.
@@ -105,6 +106,7 @@ export function useUpdateDay(dayId: string) {
       request(`/days/${dayId}`, shootDaySchema, { method: 'PATCH', body }),
     onSuccess: async () => {
       refreshPlans(client);
+      void client.invalidateQueries({ queryKey: conditionsKey(dayId) });
       await client.invalidateQueries({ queryKey: dayKey(dayId) });
     },
   });

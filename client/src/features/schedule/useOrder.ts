@@ -8,6 +8,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { showToast } from '../../components/ui/toast';
 import { request, RequestError } from '../../lib/api';
+import { conditionsKey } from '../conditions/useConditions';
 import { dayKey, refreshPlans } from '../days/useDays';
 
 /**
@@ -16,7 +17,8 @@ import { dayKey, refreshPlans } from '../days/useDays';
  * and only the last one decides what is shown in the end.
  *
  * @param day - The day as it is stored.
- * @returns The shots in the order to show, and a function that changes it.
+ * @returns The shots in the order to show, whether it still has to be saved, and a function that
+ *   changes it.
  */
 export function useOrder(day: ShootDayWithShots) {
   const client = useQueryClient();
@@ -47,11 +49,13 @@ export function useOrder(day: ShootDayWithShots) {
       if (!isLast()) return;
       setUnsaved(null);
       refreshPlans(client);
+      void client.invalidateQueries({ queryKey: conditionsKey(day.id) });
     },
   });
 
   return {
     shots: unsaved ?? day.shots,
+    isSaving: unsaved !== null,
     change: (shots: ScheduledShot[]) => {
       setUnsaved(shots);
       mutate(shots);
