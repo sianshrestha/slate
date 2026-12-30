@@ -7,15 +7,21 @@ import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { RequestError } from './api';
 
 /**
- * Puts each invalid field's message beside the field and everything else above the form.
+ * Puts each message beside the field it is about and everything else above the form.
  *
  * @param form - The form.
  * @param error - The failed call.
+ * @param unique - The field that must be unique, if there is one; a conflict is shown there.
  */
 export function showError<Values extends FieldValues, Output>(
   form: UseFormReturn<Values, unknown, Output>,
   error: unknown,
+  unique?: Path<Values>,
 ): void {
+  if (unique && error instanceof RequestError && error.code === 'CONFLICT') {
+    form.setError(unique, { message: error.message }, { shouldFocus: true });
+    return;
+  }
   const fields = Object.keys(form.getValues());
   const details = error instanceof RequestError ? error.details : [];
   const known = details.filter((detail) => fields.includes(detail.path));
