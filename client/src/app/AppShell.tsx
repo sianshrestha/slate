@@ -5,6 +5,7 @@
  */
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
 import { Logo } from '../components/Logo';
+import { UserMenu } from '../features/auth/UserMenu';
 import { cn } from '../lib/cn';
 
 /**
@@ -44,6 +45,7 @@ export function AppShell() {
               Projects
             </NavLink>
           </nav>
+          <UserMenu />
         </div>
       </header>
       <main
