@@ -8,7 +8,8 @@ import { ChevronDown, OctagonX } from 'lucide-react';
 import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 
-const CONTROL =
+/** Class names of a control, for fields with their own markup. */
+export const CONTROL =
   'min-h-11 w-full rounded-sm border border-control-border bg-surface px-3 py-2 text-input text-text placeholder:text-text-muted aria-invalid:border-danger md:text-body';
 
 /** What every field has in common. */
@@ -34,9 +35,9 @@ export function TextField(props: TextFieldProps) {
   const { label, error, hint, className, ...rest } = props;
   const id = useId();
   return (
-    <Frame id={id} label={label} error={error} hint={hint}>
+    <Field id={id} label={label} error={error} hint={hint}>
       <input {...rest} {...describe(id, error, hint)} className={cn(CONTROL, className)} />
-    </Frame>
+    </Field>
   );
 }
 
@@ -53,14 +54,14 @@ export function TextArea(props: TextAreaProps) {
   const { label, error, hint, className, ...rest } = props;
   const id = useId();
   return (
-    <Frame id={id} label={label} error={error} hint={hint}>
+    <Field id={id} label={label} error={error} hint={hint}>
       <textarea
         rows={3}
         {...rest}
         {...describe(id, error, hint)}
         className={cn(CONTROL, className)}
       />
-    </Frame>
+    </Field>
   );
 }
 
@@ -77,7 +78,7 @@ export function SelectField(props: SelectFieldProps) {
   const { label, error, hint, className, ...rest } = props;
   const id = useId();
   return (
-    <Frame id={id} label={label} error={error} hint={hint}>
+    <Field id={id} label={label} error={error} hint={hint}>
       <div className="relative">
         <select
           {...rest}
@@ -90,7 +91,7 @@ export function SelectField(props: SelectFieldProps) {
           className="pointer-events-none absolute inset-y-0 right-3 my-auto size-4 text-text-secondary"
         />
       </div>
-    </Frame>
+    </Field>
   );
 }
 
@@ -105,7 +106,7 @@ export function PasswordField(props: TextFieldProps) {
   const id = useId();
   const [visible, setVisible] = useState(false);
   return (
-    <Frame id={id} label={label} error={error} hint={hint}>
+    <Field id={id} label={label} error={error} hint={hint}>
       <div className="relative">
         <input
           {...rest}
@@ -126,7 +127,7 @@ export function PasswordField(props: TextFieldProps) {
           {visible ? 'Hide' : 'Show'}
         </button>
       </div>
-    </Frame>
+    </Field>
   );
 }
 
@@ -160,7 +161,7 @@ export function FormError(props: FormErrorProps) {
  * @param hint - Hint, if any.
  * @returns Attributes for the control.
  */
-function describe(id: string, error: string | undefined, hint: string | undefined) {
+export function describe(id: string, error: string | undefined, hint: string | undefined) {
   return {
     id,
     'aria-invalid': error !== undefined || undefined,
@@ -168,8 +169,8 @@ function describe(id: string, error: string | undefined, hint: string | undefine
   };
 }
 
-/** Properties of {@link Frame}. */
-interface FrameProps {
+/** Properties of {@link Field}. */
+export interface FieldFrameProps {
   /** ID of the control. */
   id: string;
   /** Name of the field. */
@@ -188,7 +189,7 @@ interface FrameProps {
  * @param props - Texts and control.
  * @returns The three parts.
  */
-function Frame(props: FrameProps) {
+export function Field(props: FieldFrameProps) {
   const { id, label, error, hint, children } = props;
   return (
     <div className="grid gap-1">
