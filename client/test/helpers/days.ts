@@ -8,6 +8,7 @@ import {
 } from '@slate/shared';
 import { http, HttpResponse } from 'msw';
 import { api } from './api';
+import { calm } from './conditions';
 import { deutz } from './projects';
 import { riverside } from './scenes';
 
@@ -112,6 +113,7 @@ export function dayAnswer(...codes: string[]): [string, unknown][] {
     http.get('/api/days/:id', ({ params }) =>
       day && params.id === day.id ? HttpResponse.json(withShots(day)) : notFound(),
     ),
+    http.get('/api/days/:id/conditions', () => HttpResponse.json(calm)),
     http.patch('/api/days/:id', async ({ request }) => {
       day = { ...sunday, ...((await record(request)) as Partial<ShootDay>) };
       return HttpResponse.json(day);

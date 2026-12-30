@@ -30,6 +30,8 @@ import { StatusChip } from '../../components/StatusChip';
 import { showToast } from '../../components/ui/toast';
 import { cn } from '../../lib/cn';
 import { countOf } from '../../lib/format';
+import { SunBand } from '../conditions/SunBand';
+import { useConditions } from '../conditions/useConditions';
 import { useScenes } from '../scenes/useScenes';
 import { OpenShots } from './OpenShots';
 import { openScenes, placeAt } from './order';
@@ -87,6 +89,7 @@ export interface PlannerProps {
 export function Planner(props: PlannerProps) {
   const { day } = props;
   const scenes = useScenes(day.projectId);
+  const conditions = useConditions(day.id);
   const { shots, change } = useOrder(day);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [view, setView] = useState<'schedule' | 'add'>('schedule');
@@ -102,6 +105,9 @@ export function Planner(props: PlannerProps) {
   const entries = new Map(timeline.entries.map((entry) => [entry.shotId, entry]));
   const open = openScenes(scenes.data ?? [], day.id, shots);
   const openCount = open.reduce((sum, scene) => sum + scene.shots.length, 0);
+
+  // After a failed check the cache still has the previous result, which may not fit the plan.
+  const checked = conditions.isSuccess ? conditions.data : undefined;
 
   useEffect(() => {
     if (document.activeElement === document.body) nextFocus.current?.()?.focus();
@@ -221,6 +227,9 @@ export function Planner(props: PlannerProps) {
         change(placeAt(shots, at.shot, at.index));
       }}
     >
+      {checked && <SunBand conditions={checked} shots={preview} entries={timeline.entries} />}
+      {/* Keeps the lists from jumping down when the light arrives. */}
+      {conditions.isPending && <div className="mb-6 h-12 md:h-13" />}
       <div role="group" aria-label="View" className="mb-4 flex gap-2 md:hidden">
         {(['schedule', 'add'] as const).map((name) => (
           <button
