@@ -15,12 +15,15 @@ beforeAll(() => {
   vi.stubGlobal('scrollTo', () => undefined);
   // It cannot open dialogs either. This stand-in covers opening and closing; that the focus stays
   // inside and Escape closes is the browser's work.
+  let opener: Element | null = null;
   HTMLDialogElement.prototype.showModal = function () {
+    opener = document.activeElement;
     this.open = true;
   };
   HTMLDialogElement.prototype.close = function () {
     if (!this.open) return;
     this.open = false;
+    if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
     queueMicrotask(() => this.dispatchEvent(new Event('close')));
   };
   api.listen({ onUnhandledFrame: 'error' });

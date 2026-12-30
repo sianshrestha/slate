@@ -9,7 +9,6 @@ import { useForm } from 'react-hook-form';
 import { Link, useLocation } from 'react-router';
 import { Button } from '../../components/ui/button';
 import { FormError, PasswordField, TextField } from '../../components/ui/field';
-import { RequestError } from '../../lib/api';
 import { showError } from '../../lib/formErrors';
 import { AuthPage } from './AuthPage';
 import { useRegister } from './useAuth';
@@ -33,11 +32,7 @@ export function RegisterPage() {
     try {
       await register.mutateAsync(values);
     } catch (error) {
-      if (error instanceof RequestError && error.code === 'CONFLICT') {
-        form.setError('email', { message: error.message }, { shouldFocus: true });
-      } else {
-        showError(form, error);
-      }
+      showError(form, error, 'email');
     }
   });
 

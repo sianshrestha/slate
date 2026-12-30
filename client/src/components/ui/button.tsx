@@ -22,8 +22,13 @@ export const buttonVariants = cva(
         ghost: 'text-text-secondary hover:bg-surface-sunken hover:text-text',
         danger: 'border-danger bg-surface text-danger hover:bg-danger-soft',
       },
+      shape: {
+        text: '',
+        /** Only an icon: needs an `aria-label`. */
+        icon: 'w-10 px-0 pointer-coarse:w-11',
+      },
     },
-    defaultVariants: { variant: 'secondary' },
+    defaultVariants: { variant: 'secondary', shape: 'text' },
   },
 );
 
@@ -41,11 +46,11 @@ export type ButtonProps = Omit<ComponentProps<'button'>, 'disabled'> &
  * @returns The button.
  */
 export function Button(props: ButtonProps) {
-  const { variant, className, type = 'button', pending = false, onClick, ...rest } = props;
+  const { variant, shape, className, type = 'button', pending = false, onClick, ...rest } = props;
   return (
     <button
       type={type}
-      className={cn(buttonVariants({ variant }), className)}
+      className={cn(buttonVariants({ variant, shape }), className)}
       aria-disabled={pending || undefined}
       onClick={(event) => {
         // Also stops a form from being sent twice, because Enter clicks the submit button.

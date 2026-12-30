@@ -16,10 +16,13 @@ const lensMessage = `Enter ${LENS_MM.min} to ${LENS_MM.max} mm.`;
 const shotFields = z.object({
   code: slateCode('Enter a shot code.'),
   size: z.enum(SHOT_SIZES),
-  lensMm: z.int().min(LENS_MM.min, lensMessage).max(LENS_MM.max, lensMessage).nullable(),
+  lensMm: z.int(lensMessage).min(LENS_MM.min, lensMessage).max(LENS_MM.max, lensMessage).nullable(),
   movement: z.enum(CAMERA_MOVEMENTS),
   /** Estimated duration in minutes, including the setup. */
-  estMinutes: z.int().min(SHOT_MINUTES.min, minutesMessage).max(SHOT_MINUTES.max, minutesMessage),
+  estMinutes: z
+    .int(minutesMessage)
+    .min(SHOT_MINUTES.min, minutesMessage)
+    .max(SHOT_MINUTES.max, minutesMessage),
   notes: optionalText(2000),
   status: z.enum(SHOT_STATUSES),
 });

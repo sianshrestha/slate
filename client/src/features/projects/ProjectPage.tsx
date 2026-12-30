@@ -4,18 +4,19 @@
  * @packageDocumentation
  */
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { NotFoundPage } from '../../app/ErrorPages';
 import { PageHeader } from '../../components/PageHeader';
 import { ErrorState, LoadingState } from '../../components/states';
 import { Button } from '../../components/ui/button';
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { RequestError } from '../../lib/api';
-import { DeleteProjectDialog } from './DeleteProjectDialog';
+import { SceneList } from '../scenes/SceneList';
 import { ProjectDialog } from './ProjectDialog';
-import { useProject, useUpdateProject } from './useProjects';
+import { useDeleteProject, useProject, useUpdateProject } from './useProjects';
 
 /**
- * Title and logline with the actions to change or delete the project.
+ * Title, logline and scenes, with the actions to change or delete the project.
  *
  * @returns The page.
  */
@@ -23,6 +24,8 @@ export function ProjectPage() {
   const { projectId = '' } = useParams();
   const project = useProject(projectId);
   const update = useUpdateProject(projectId);
+  const remove = useDeleteProject(projectId);
+  const navigate = useNavigate();
   const [open, setOpen] = useState<'edit' | 'delete' | null>(null);
   const close = () => {
     setOpen(null);
@@ -74,6 +77,7 @@ export function ProjectPage() {
           {logline}
         </p>
       )}
+      <SceneList projectId={projectId} />
       {open === 'edit' && (
         <ProjectDialog
           project={project.data}
@@ -84,7 +88,19 @@ export function ProjectPage() {
           }}
         />
       )}
-      {open === 'delete' && <DeleteProjectDialog project={project.data} onClose={close} />}
+      {open === 'delete' && (
+        <ConfirmDialog
+          title={`Delete “${title}”?`}
+          action="Delete project"
+          onClose={close}
+          onConfirm={async () => {
+            await remove.mutateAsync();
+            await navigate('/projects', { replace: true });
+          }}
+        >
+          Its scenes, shots and shoot days are deleted too. This cannot be undone.
+        </ConfirmDialog>
+      )}
     </>
   );
 }

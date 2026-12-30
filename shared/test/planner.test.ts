@@ -73,4 +73,9 @@ describe('shot numbers', () => {
   ])('%s = %o: accepted = %s', (field, value, accepted) => {
     expect(createShotSchema.safeParse({ ...shot, [field]: value }).success).toBe(accepted);
   });
+
+  it.each([undefined, null, Number.NaN, 2.5, 481])('say what to enter instead of %o', (value) => {
+    const result = createShotSchema.safeParse({ ...shot, estMinutes: value });
+    expect(result.error?.issues[0]?.message).toBe('Enter 1 to 480 minutes.');
+  });
 });
