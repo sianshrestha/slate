@@ -10,6 +10,7 @@ import { calm, conditionsAnswer } from './helpers/conditions';
 import { dayAnswer, idOf, sunday } from './helpers/days';
 import { deutz, projectsAnswer } from './helpers/projects';
 import { renderApp } from './helpers/renderApp';
+import { riverside, scenesAnswer } from './helpers/scenes';
 import { loggedInAs, mira } from './helpers/session';
 
 const LIST = `/projects/${deutz.id}/days`;
@@ -226,5 +227,54 @@ describe('conditions of a day', () => {
     expect(name('unavailable')).toBe('No forecast');
     expect(name('stale')).toBe('Old forecast');
     expect(name('fresh')).toBe('Forecast gaps');
+  });
+});
+
+describe('check in the list of shoot days', () => {
+  const day = async () => (await screen.findByRole('link', { name: 'Sun 13 Dec' })).closest('li');
+
+  it.each([
+    ['the worst finding', [golden, rain, dark], 'No daylight'],
+    ['a missing forecast', [later], 'Forecast gaps'],
+    ['good news as all clear', [golden], 'All clear'],
+  ])('T-UI-63 shows %s', async (_what, findings, chip) => {
+    dayAnswer('4A');
+    conditionsAnswer(findings);
+    renderApp(LIST);
+    await waitFor(async () => expect(await day()).toHaveTextContent(`1 shot${chip}`));
+  });
+
+  it('T-UI-64 says when a day could not be checked', async () => {
+    dayAnswer('4A');
+    api.use(
+      http.get('/api/days/:id/conditions', () =>
+        HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'Gone.' } }, { status: 404 }),
+      ),
+    );
+    renderApp(LIST);
+    expect(await screen.findByText('Not checked')).toBeInTheDocument();
+  });
+
+  it('T-UI-67 checks again after a shot was changed', async () => {
+    dayAnswer('4A');
+    scenesAnswer(riverside);
+    conditionsAnswer([rain], [dark]);
+    renderApp(LIST);
+    expect(await screen.findByText('Rain risk')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: 'Scenes and shots' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete shot 4B' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Delete shot' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await userEvent.click(screen.getByRole('link', { name: 'Shoot days' }));
+    expect(await screen.findByText('No daylight')).toBeInTheDocument();
+  });
+
+  it('T-UI-65 does not check a day without shots', async () => {
+    dayAnswer();
+    const requests = conditionsAnswer([]);
+    renderApp(LIST);
+    expect(await day()).toHaveTextContent(/0 shots$/);
+    await new Promise((done) => setTimeout(done, 50));
+    expect(requests()).toBe(0);
   });
 });

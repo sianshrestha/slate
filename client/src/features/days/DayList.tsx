@@ -9,6 +9,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { EmptyState, ErrorState, LoadingState } from '../../components/states';
 import { Button } from '../../components/ui/button';
 import { countOf, formatDay } from '../../lib/format';
+import { DayCheck } from '../conditions/DayCheck';
 import { DayDialog } from './DayDialog';
 import { useCreateDay, useDays } from './useDays';
 
@@ -76,6 +77,7 @@ export function DayList() {
                 Call <span className="font-mono text-data">{day.callTime}</span>
               </span>
               <span className="text-text-secondary">{countOf(day.shotCount, 'shot')}</span>
+              {day.shotCount > 0 && <DayCheck dayId={day.id} />}
             </li>
           ))}
         </ul>
