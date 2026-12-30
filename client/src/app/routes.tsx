@@ -7,8 +7,11 @@ import { Navigate, type RouteObject } from 'react-router';
 import { GuestOnly, RequireLogin } from '../features/auth/guards';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
+import { DayList } from '../features/days/DayList';
 import { ProjectPage } from '../features/projects/ProjectPage';
 import { ProjectsPage } from '../features/projects/ProjectsPage';
+import { SceneList } from '../features/scenes/SceneList';
+import { DayPage } from '../features/schedule/DayPage';
 import { AppShell } from './AppShell';
 import { CrashPage, NotFoundPage } from './ErrorPages';
 
@@ -32,7 +35,15 @@ export const routes: RouteObject[] = [
             children: [
               { index: true, element: <Navigate to="/projects" replace /> },
               { path: 'projects', element: <ProjectsPage /> },
-              { path: 'projects/:projectId', element: <ProjectPage /> },
+              {
+                path: 'projects/:projectId',
+                element: <ProjectPage />,
+                children: [
+                  { index: true, element: <SceneList /> },
+                  { path: 'days', element: <DayList /> },
+                ],
+              },
+              { path: 'projects/:projectId/days/:dayId', element: <DayPage /> },
               { path: '*', element: <NotFoundPage /> },
             ],
           },
