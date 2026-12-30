@@ -4,6 +4,7 @@
  * @packageDocumentation
  */
 import { Navigate, type RouteObject } from 'react-router';
+import { ProjectPage } from '../features/projects/ProjectPage';
 import { ProjectsPage } from '../features/projects/ProjectsPage';
 import { AppShell } from './AppShell';
 import { CrashPage, NotFoundPage } from './ErrorPages';
@@ -16,6 +17,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <Navigate to="/projects" replace /> },
       { path: 'projects', element: <ProjectsPage /> },
+      { path: 'projects/:projectId', element: <ProjectPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

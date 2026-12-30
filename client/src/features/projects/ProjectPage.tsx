@@ -1,0 +1,90 @@
+/**
+ * Page of one project.
+ *
+ * @packageDocumentation
+ */
+import { useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { NotFoundPage } from '../../app/ErrorPages';
+import { PageHeader } from '../../components/PageHeader';
+import { ErrorState, LoadingState } from '../../components/states';
+import { Button } from '../../components/ui/button';
+import { RequestError } from '../../lib/api';
+import { DeleteProjectDialog } from './DeleteProjectDialog';
+import { ProjectDialog } from './ProjectDialog';
+import { useProject, useUpdateProject } from './useProjects';
+
+/**
+ * Title and logline with the actions to change or delete the project.
+ *
+ * @returns The page.
+ */
+export function ProjectPage() {
+  const { projectId = '' } = useParams();
+  const project = useProject(projectId);
+  const update = useUpdateProject(projectId);
+  const [open, setOpen] = useState<'edit' | 'delete' | null>(null);
+  const close = () => {
+    setOpen(null);
+  };
+
+  if (project.isPending) return <LoadingState label="Loading project" />;
+  if (project.isError) {
+    const { error } = project;
+    if (error instanceof RequestError && error.code === 'NOT_FOUND') return <NotFoundPage />;
+    return (
+      <ErrorState
+        title="The project could not be loaded"
+        message={error.message}
+        onRetry={() => void project.refetch()}
+      />
+    );
+  }
+
+  const { title, logline } = project.data;
+  return (
+    <>
+      <Link
+        to="/projects"
+        className="inline-flex min-h-11 items-center rounded-sm text-accent-ink underline"
+      >
+        All projects
+      </Link>
+      <PageHeader title={title}>
+        <div className="flex gap-2">
+          <Button
+            onClick={() => {
+              setOpen('edit');
+            }}
+          >
+            Edit project
+          </Button>
+          <Button
+            variant="danger"
+            onClick={() => {
+              setOpen('delete');
+            }}
+          >
+            Delete project
+          </Button>
+        </div>
+      </PageHeader>
+      {logline !== null && (
+        <p className="max-w-prose wrap-anywhere whitespace-pre-line text-text-secondary">
+          {logline}
+        </p>
+      )}
+      {open === 'edit' && (
+        <ProjectDialog
+          project={project.data}
+          onClose={close}
+          onSave={async (values) => {
+            await update.mutateAsync(values);
+            close();
+          }}
+        />
+      )}
+      {open === 'delete' && <DeleteProjectDialog project={project.data} onClose={close} />}
+    </>
+  );
+}
