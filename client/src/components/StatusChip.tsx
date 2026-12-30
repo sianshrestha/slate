@@ -3,11 +3,12 @@
  *
  * @packageDocumentation
  */
-import { CircleCheck, CircleSlash } from 'lucide-react';
+import { CircleCheck, CircleSlash, TriangleAlert } from 'lucide-react';
 import { cn } from '../lib/cn';
 
 const VARIANTS = {
   success: { icon: CircleCheck, className: 'bg-success-soft text-success' },
+  warning: { icon: TriangleAlert, className: 'bg-warning-soft text-warning' },
   neutral: { icon: CircleSlash, className: 'bg-surface-sunken text-text-secondary' },
 };
 

@@ -5,6 +5,7 @@
  */
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
 import { Logo } from '../components/Logo';
+import { Toaster } from '../components/ui/toast';
 import { UserMenu } from '../features/auth/UserMenu';
 import { cn } from '../lib/cn';
 
@@ -55,6 +56,7 @@ export function AppShell() {
       >
         <Outlet />
       </main>
+      <Toaster />
       <ScrollRestoration />
     </>
   );

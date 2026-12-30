@@ -37,6 +37,8 @@ export type ButtonProps = Omit<ComponentProps<'button'>, 'disabled'> &
   VariantProps<typeof buttonVariants> & {
     /** Its action is running: the button ignores clicks but keeps the keyboard focus. */
     pending?: boolean;
+    /** Nothing to do at the moment, e.g. "Move up" in the first row; behaves like `pending`. */
+    unavailable?: boolean;
   };
 
 /**
@@ -46,15 +48,25 @@ export type ButtonProps = Omit<ComponentProps<'button'>, 'disabled'> &
  * @returns The button.
  */
 export function Button(props: ButtonProps) {
-  const { variant, shape, className, type = 'button', pending = false, onClick, ...rest } = props;
+  const {
+    variant,
+    shape,
+    className,
+    type = 'button',
+    pending = false,
+    unavailable = false,
+    onClick,
+    ...rest
+  } = props;
+  const blocked = pending || unavailable;
   return (
     <button
       type={type}
       className={cn(buttonVariants({ variant, shape }), className)}
-      aria-disabled={pending || undefined}
+      aria-disabled={blocked || undefined}
       onClick={(event) => {
         // Also stops a form from being sent twice, because Enter clicks the submit button.
-        if (pending) event.preventDefault();
+        if (blocked) event.preventDefault();
         else onClick?.(event);
       }}
       {...rest}

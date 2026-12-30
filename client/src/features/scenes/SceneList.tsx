@@ -7,6 +7,7 @@ import type { SceneWithShots } from '@slate/shared';
 import { Plus } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { useParams } from 'react-router';
 import { EmptyState, ErrorState, LoadingState } from '../../components/states';
 import { Button } from '../../components/ui/button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
@@ -25,20 +26,13 @@ type OpenDialog =
   | { kind: 'shot'; scene: SceneWithShots; shot?: ListedShot }
   | { kind: 'deleteShot'; shot: ListedShot };
 
-/** Properties of {@link SceneList}. */
-export interface SceneListProps {
-  /** ID of the project. */
-  projectId: string;
-}
-
 /**
  * The scenes in order, or what stands in for them while there are none.
  *
- * @param props - The project.
  * @returns The section.
  */
-export function SceneList(props: SceneListProps) {
-  const { projectId } = props;
+export function SceneList() {
+  const { projectId = '' } = useParams();
   const scenes = useScenes(projectId);
   const saveScene = useSaveScene(projectId);
   const saveShot = useSaveShot(projectId);
@@ -70,7 +64,7 @@ export function SceneList(props: SceneListProps) {
   );
 
   return (
-    <section className="mt-8">
+    <section>
       <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-4">
         <h2 ref={heading} tabIndex={-1} className="text-h2">
           Scenes and shots

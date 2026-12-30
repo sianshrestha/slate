@@ -13,6 +13,7 @@ configure({ asyncUtilTimeout: 10_000 });
 beforeAll(() => {
   // jsdom has no layout, so it cannot scroll.
   vi.stubGlobal('scrollTo', () => undefined);
+  Element.prototype.scrollIntoView = () => undefined;
   // It cannot open dialogs either. This stand-in covers opening and closing; that the focus stays
   // inside and Escape closes is the browser's work.
   let opener: Element | null = null;

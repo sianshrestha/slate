@@ -4,19 +4,20 @@
  * @packageDocumentation
  */
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, NavLink, Outlet, useNavigate, useParams } from 'react-router';
 import { NotFoundPage } from '../../app/ErrorPages';
 import { PageHeader } from '../../components/PageHeader';
 import { ErrorState, LoadingState } from '../../components/states';
 import { Button } from '../../components/ui/button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { RequestError } from '../../lib/api';
-import { SceneList } from '../scenes/SceneList';
+import { cn } from '../../lib/cn';
 import { ProjectDialog } from './ProjectDialog';
 import { useDeleteProject, useProject, useUpdateProject } from './useProjects';
 
 /**
- * Title, logline and scenes, with the actions to change or delete the project.
+ * Title and logline with the actions to change or delete the project, and below them either the scenes
+ * or the shoot days.
  *
  * @returns The page.
  */
@@ -77,7 +78,26 @@ export function ProjectPage() {
           {logline}
         </p>
       )}
-      <SceneList projectId={projectId} />
+      <nav aria-label="Project" className="mt-6 mb-6 flex gap-2 border-b">
+        {[['.', 'Scenes and shots'] as const, ['days', 'Shoot days'] as const].map(
+          ([to, label]) => (
+            <NavLink
+              key={to}
+              to={to}
+              end
+              className={({ isActive }) =>
+                cn(
+                  '-mb-px flex min-h-11 items-center border-b-2 border-transparent px-2 text-button text-text-secondary hover:text-text',
+                  isActive && 'border-accent text-text',
+                )
+              }
+            >
+              {label}
+            </NavLink>
+          ),
+        )}
+      </nav>
+      <Outlet />
       {open === 'edit' && (
         <ProjectDialog
           project={project.data}

@@ -29,3 +29,4 @@ and are not repeated here.
 | [0029](0029-how-conditions-are-checked.md)               | How light and weather are compared with the plan              |
 | [0030](0030-client-foundation.md)                        | Design tokens and the foundation of the client                |
 | [0031](0031-login-and-dialogs-in-the-client.md)          | Login state and dialogs in the client                         |
+| [0032](0032-planning-a-day-in-the-client.md)             | Drag and drop, saving and messages in the day planner         |

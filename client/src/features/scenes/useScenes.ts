@@ -49,8 +49,10 @@ function useChange<Variables>(
   return useMutation({
     mutationFn,
     onSuccess: async () => {
-      // The cards of the projects show the number of shots.
-      void client.invalidateQueries({ queryKey: ['projects'] });
+      // Projects and shoot days show the number of shots, and the planner their times.
+      for (const key of ['projects', 'days', 'day']) {
+        void client.invalidateQueries({ queryKey: [key] });
+      }
       await client.invalidateQueries({ queryKey: keyOf(projectId) });
     },
   });

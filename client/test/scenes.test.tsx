@@ -164,7 +164,7 @@ describe('shots', () => {
     // The focus moves last, after the form is filled in again.
     await waitFor(() => expect(code).toHaveFocus());
     expect(code).toHaveValue('4D');
-    expect(screen.getByRole('status')).toHaveTextContent('Added: 4C');
+    expect(within(screen.getByRole('dialog')).getByRole('status')).toHaveTextContent('Added: 4C');
     expect(screen.getByLabelText('Notes (optional)')).toHaveValue('');
     await click('Add shot');
 
