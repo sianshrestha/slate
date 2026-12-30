@@ -35,12 +35,15 @@ function isTimezone(name: string): boolean {
  * The point for which sun times and weather are looked up. Always sent as a whole, so coordinates
  * and timezone cannot come from two different places.
  */
-export const weatherPointSchema = z.object({
-  name: requiredText(200, 'Choose a place.'),
-  latitude: z.number().min(-90).max(90),
-  longitude: z.number().min(-180).max(180),
-  timezone: z.string().refine(isTimezone, 'Unknown timezone.'),
-});
+export const weatherPointSchema = z.object(
+  {
+    name: requiredText(200, 'Choose a place.'),
+    latitude: z.number().min(-90).max(90),
+    longitude: z.number().min(-180).max(180),
+    timezone: z.string().refine(isTimezone, 'Unknown timezone.'),
+  },
+  'Choose a place.',
+);
 
 const shootDayFields = z.object({
   /** Local calendar date of the call and the start of shooting. */
@@ -119,6 +122,8 @@ export const shootDayWithShotsSchema = shootDaySchema.extend({
   timeline: timelineSchema,
 });
 
+/** The point for which sun times and weather are looked up. */
+export type WeatherPoint = z.infer<typeof weatherPointSchema>;
 /** Validated data of a new shoot day. */
 export type CreateShootDayInput = z.infer<typeof createShootDaySchema>;
 /** Validated changes to a shoot day. */
