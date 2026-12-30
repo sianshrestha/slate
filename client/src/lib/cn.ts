@@ -23,6 +23,7 @@ const merge = extendTailwindMerge({
         'body-sm',
         'label',
         'button',
+        'input',
         'data',
         'data-lg',
         'data-sm',
