@@ -4,7 +4,7 @@
  *
  * @packageDocumentation
  */
-import { OctagonX } from 'lucide-react';
+import { ChevronDown, OctagonX } from 'lucide-react';
 import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 
@@ -60,6 +60,36 @@ export function TextArea(props: TextAreaProps) {
         {...describe(id, error, hint)}
         className={cn(CONTROL, className)}
       />
+    </Frame>
+  );
+}
+
+/** Properties of {@link SelectField}. */
+export type SelectFieldProps = ComponentProps<'select'> & FieldProps;
+
+/**
+ * A choice from a fixed list, with the browser's own menu.
+ *
+ * @param props - Label, error, hint and the properties of a `select` element with its options.
+ * @returns The field.
+ */
+export function SelectField(props: SelectFieldProps) {
+  const { label, error, hint, className, ...rest } = props;
+  const id = useId();
+  return (
+    <Frame id={id} label={label} error={error} hint={hint}>
+      <div className="relative">
+        <select
+          {...rest}
+          {...describe(id, error, hint)}
+          className={cn(CONTROL, 'appearance-none pr-10', className)}
+        />
+        <ChevronDown
+          aria-hidden="true"
+          strokeWidth={1.75}
+          className="pointer-events-none absolute inset-y-0 right-3 my-auto size-4 text-text-secondary"
+        />
+      </div>
     </Frame>
   );
 }
