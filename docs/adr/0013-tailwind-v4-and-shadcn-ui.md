@@ -1,6 +1,6 @@
 # ADR-0013: Tailwind CSS v4 and shadcn/ui
 
-- **Status:** Accepted
+- **Status:** Accepted; dialogs use the browser's own element, see ADR-0031
 - **Date:** 2026-11-19
 
 ## Context

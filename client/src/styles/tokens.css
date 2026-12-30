@@ -87,9 +87,12 @@
   --slate-shadow-dialog: 0 12px 32px rgb(0 0 0 / 55%);
 }
 
-/* The fourth stripe of the logo. Unlike the daylight of the sun band, it is the same in both themes. */
+/* The same in both themes. */
 :root {
+  /* The fourth stripe of the logo. Unlike the daylight of the sun band, it never changes. */
   --slate-logo-day: #d9e9f7;
+  /* Behind an open dialog. */
+  --slate-backdrop: rgb(15 13 10 / 60%);
 }
 
 /* Colours and shadows change with the theme, so the utilities refer to the variables above. */
@@ -129,6 +132,7 @@
   --color-sun-golden: var(--slate-sun-golden);
   --color-sun-day: var(--slate-sun-day);
   --color-logo-day: var(--slate-logo-day);
+  --color-backdrop: var(--slate-backdrop);
 
   --shadow-*: initial;
   --shadow-card: var(--slate-shadow-card);
@@ -180,6 +184,10 @@
   --text-data-sm: 0.75rem;
   --text-data-sm--line-height: 1rem;
   --text-data-sm--font-weight: 500;
+  /* Text in form fields on phones: below 16px, iOS zooms into the field. */
+  --text-input: 1rem;
+  --text-input--line-height: 1.5rem;
+  --text-input--font-weight: 400;
   --text-button: 0.875rem;
   --text-button--line-height: 1.25rem;
   --text-button--font-weight: 500;

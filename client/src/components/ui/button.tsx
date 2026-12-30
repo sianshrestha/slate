@@ -12,7 +12,7 @@ export const buttonVariants = cva(
   [
     'inline-flex min-h-10 items-center justify-center gap-2 rounded-sm border border-transparent',
     'px-4 py-2 text-button transition duration-150 ease-out active:scale-98 pointer-coarse:min-h-11',
-    'disabled:pointer-events-none disabled:opacity-50',
+    'aria-disabled:pointer-events-none aria-disabled:opacity-50',
   ],
   {
     variants: {
@@ -28,7 +28,11 @@ export const buttonVariants = cva(
 );
 
 /** Properties of {@link Button}. */
-export type ButtonProps = ComponentProps<'button'> & VariantProps<typeof buttonVariants>;
+export type ButtonProps = Omit<ComponentProps<'button'>, 'disabled'> &
+  VariantProps<typeof buttonVariants> & {
+    /** Its action is running: the button ignores clicks but keeps the keyboard focus. */
+    pending?: boolean;
+  };
 
 /**
  * A button. At most one per view is `primary`; `danger` always asks for confirmation.
@@ -37,6 +41,18 @@ export type ButtonProps = ComponentProps<'button'> & VariantProps<typeof buttonV
  * @returns The button.
  */
 export function Button(props: ButtonProps) {
-  const { variant, className, type = 'button', ...rest } = props;
-  return <button type={type} className={cn(buttonVariants({ variant }), className)} {...rest} />;
+  const { variant, className, type = 'button', pending = false, onClick, ...rest } = props;
+  return (
+    <button
+      type={type}
+      className={cn(buttonVariants({ variant }), className)}
+      aria-disabled={pending || undefined}
+      onClick={(event) => {
+        // Also stops a form from being sent twice, because Enter clicks the submit button.
+        if (pending) event.preventDefault();
+        else onClick?.(event);
+      }}
+      {...rest}
+    />
+  );
 }
