@@ -155,6 +155,7 @@ describe('dialog for a shoot day', () => {
     await click('Save changes');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(calls[0]?.[1]).toMatchObject({ shootingStarts: '11:00', plannedWrap: null });
+    expect(screen.getByText(/wrap ≈/)).toHaveTextContent('1 shot · 30 min · wrap ≈ 11:30');
     expect(screen.queryByText('Planned wrap')).not.toBeInTheDocument();
   });
 

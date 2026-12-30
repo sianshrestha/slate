@@ -14,9 +14,10 @@ import { RequestError } from '../../lib/api';
 import { formatDay } from '../../lib/format';
 import { DayDialog } from '../days/DayDialog';
 import { useDay, useDeleteDay, useUpdateDay } from '../days/useDays';
+import { Planner } from './Planner';
 
 /**
- * Date, meeting point and times of the day.
+ * Date, meeting point and times of the day, with the planner below.
  *
  * @returns The page.
  */
@@ -92,6 +93,7 @@ export function DayPage() {
           )}
         </dl>
       </div>
+      <Planner day={day.data} />
       {open === 'edit' && (
         <DayDialog
           day={day.data}

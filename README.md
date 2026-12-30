@@ -17,7 +17,8 @@ University of Applied Sciences.
 
 Early development. The API covers accounts, projects, scenes, shots, shoot days with their computed
 timeline, the daylight and weather check, and the place search. The user interface covers
-accounts, projects, scenes and shots; the planner follows.
+accounts, projects, scenes, shots and the day planner; the light and weather check, the call sheet and
+the on-set mode follow.
 
 ## Stack
 
