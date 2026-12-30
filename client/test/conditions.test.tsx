@@ -1,7 +1,11 @@
 import type { DayConditions, Warning } from '@slate/shared';
-import { waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { placeOn, shownPeriod } from '../src/features/conditions/band';
+import { nameOf } from '../src/features/conditions/findings';
+import { api } from './helpers/api';
 import { calm, conditionsAnswer } from './helpers/conditions';
 import { dayAnswer, idOf, sunday } from './helpers/days';
 import { deutz, projectsAnswer } from './helpers/projects';
@@ -23,6 +27,28 @@ const rain: Warning = {
   shotIds: [idOf('4A'), idOf('4B')],
   message: '60% chance of rain 09:00–10:00 during 4A, 4B.',
 };
+const golden: Warning = {
+  rule: 'GOLDEN_HOUR',
+  severity: 'positive',
+  shotIds: [idOf('4A')],
+  message: '4A in golden hour (08:26–09:22).',
+};
+const later: Warning = {
+  rule: 'FORECAST',
+  severity: 'info',
+  shotIds: [],
+  message: 'Forecast available from 29 Nov. Sun times are exact.',
+};
+
+const panel = async () => {
+  const heading = await screen.findByRole('heading', { name: 'Conditions' });
+  return within(heading.closest('section') as HTMLElement);
+};
+const row = async (code: string) => {
+  const handle = await screen.findByRole('button', { name: `Move shot ${code}` });
+  return within(handle.closest('li') as HTMLElement);
+};
+
 beforeEach(() => {
   loggedInAs(mira);
   projectsAnswer(deutz);
@@ -69,5 +95,136 @@ describe('sun band', () => {
     await waitFor(() => expect(block('4A')).toHaveClass('border-danger'));
     expect(block('4B')).toHaveClass('border-text');
     expect(block('4B')).toHaveAttribute('title', '4B 09:30–09:45');
+  });
+});
+
+describe('conditions of a day', () => {
+  it('T-UI-56 lists the most serious finding first, with light and forecast', async () => {
+    dayAnswer('4A', '4B');
+    conditionsAnswer([golden, later, rain, dark]);
+    renderApp(PAGE);
+    expect(await screen.findByText('2 problems found')).toBeInTheDocument();
+    const conditions = await panel();
+    const items = conditions.getAllByRole('listitem').map((item) => item.textContent);
+    expect(items.slice(0, 4)).toEqual([
+      `No daylight${dark.message}`,
+      `Rain risk${rain.message}`,
+      `Forecast gaps${later.message}`,
+      `Golden hour${golden.message}`,
+    ]);
+    expect(items[4]).toBe('Night00:00–07:47');
+    // Shooting lasts from 09:00 to 09:45.
+    const [, ...rows] = conditions.getAllByRole('row').map((line) => line.textContent);
+    expect(rows).toEqual(['09:00820%24']);
+    expect(conditions.getByRole('link', { name: 'Open-Meteo.com' })).toBeInTheDocument();
+  });
+
+  it('T-UI-03 names the worst finding of a shot and explains it on request', async () => {
+    dayAnswer('4A', '4B', '4C');
+    conditionsAnswer([golden, rain, dark]);
+    renderApp(PAGE);
+    const first = await row('4A');
+    const chip = await first.findByRole('button', { name: 'Shot 4A: No daylight +2' });
+    expect(chip.querySelector('svg')).toBeInTheDocument();
+    expect(chip).toHaveAttribute('aria-expanded', 'false');
+    expect(first.getByText(dark.message)).not.toBeVisible();
+    await userEvent.click(chip);
+    expect(chip).toHaveAttribute('aria-expanded', 'true');
+    for (const { message } of [dark, rain, golden]) expect(first.getByText(message)).toBeVisible();
+    expect((await row('4B')).getByRole('button', { name: 'Shot 4B: Rain risk' })).toBeVisible();
+    expect((await row('4C')).queryByRole('button', { name: /^Shot 4C/ })).not.toBeInTheDocument();
+  });
+
+  it('T-UI-57 checks again after each saved change', async () => {
+    dayAnswer('4A', '4B');
+    const requests = conditionsAnswer([rain], [dark, rain]);
+    renderApp(PAGE);
+    expect(await screen.findByText('1 problem found')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Move shot 4B up' }));
+    expect(screen.getByText('Checking …')).toBeInTheDocument();
+    expect(await screen.findByText('2 problems found')).toBeInTheDocument();
+    expect(requests()).toBe(2);
+    expect(screen.getByRole('button', { name: 'Conditions (2)' })).toBeInTheDocument();
+  });
+
+  it('T-UI-58 checks again after the times of the day have changed', async () => {
+    dayAnswer('4A');
+    conditionsAnswer([rain], []);
+    renderApp(PAGE);
+    await screen.findByText('1 problem found');
+    await userEvent.click(screen.getByRole('button', { name: 'Edit day' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByText('All clear')).toBeInTheDocument();
+  });
+
+  it('T-UI-59 does not show an old result when a new check fails', async () => {
+    dayAnswer('4A', '4B');
+    conditionsAnswer([rain]);
+    renderApp(PAGE);
+    await screen.findByRole('button', { name: 'Shot 4A: Rain risk' });
+    api.use(
+      http.get('/api/days/:id/conditions', () =>
+        HttpResponse.json({ error: { code: 'INTERNAL', message: 'Broken.' } }, { status: 400 }),
+      ),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Move shot 4B up' }));
+    const conditions = await panel();
+    expect(await conditions.findByRole('alert')).toHaveTextContent(
+      'Light and weather could not be checked',
+    );
+    expect(screen.queryByRole('button', { name: 'Shot 4A: Rain risk' })).not.toBeInTheDocument();
+    conditionsAnswer([]);
+    await userEvent.click(conditions.getByRole('button', { name: 'Try again' }));
+    expect(await conditions.findByText('All clear')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['nothing was found', ['4A'], [], 'All clear'],
+    ['only good news', ['4A'], [golden], 'All clear'],
+    ['the forecast is missing', ['4A'], [later], 'No problems found so far'],
+    ['no shots', [], [], 'Add shots to check them.'],
+  ])('T-UI-60 sums up when %s', async (_when, codes, findings, summary) => {
+    dayAnswer(...codes);
+    conditionsAnswer(findings);
+    renderApp(PAGE);
+    expect(await screen.findByText(summary)).toBeInTheDocument();
+  });
+
+  it('T-UI-61 has a view of its own on phones', async () => {
+    dayAnswer('4A');
+    renderApp(PAGE);
+    const tab = await screen.findByRole('button', { name: 'Conditions' });
+    await userEvent.click(tab);
+    expect(tab).toHaveAttribute('aria-pressed', 'true');
+    const section = screen.getByRole('heading', { name: 'Conditions' }).closest('section');
+    expect(section).not.toHaveClass('max-md:hidden');
+    expect(screen.getByRole('heading', { name: 'Schedule' }).closest('section')).toHaveClass(
+      'max-md:hidden',
+    );
+  });
+
+  it('T-UI-66 folds all but the worst finding on tablets', async () => {
+    dayAnswer('4A', '4B');
+    conditionsAnswer([rain, dark]);
+    renderApp(PAGE);
+    const conditions = await panel();
+    const second = (await conditions.findByText(rain.message)).closest('li');
+    expect(conditions.getByText(dark.message).closest('li')).not.toHaveClass('md:max-lg:hidden');
+    expect(second).toHaveClass('md:max-lg:hidden');
+    await userEvent.click(conditions.getByRole('button', { name: 'Show all conditions' }));
+    expect(second).not.toHaveClass('md:max-lg:hidden');
+    expect(conditions.getByRole('button', { name: 'Show less' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  });
+
+  it('T-UI-62 names why there is no forecast', () => {
+    const name = (status: DayConditions['forecast']['status']) =>
+      nameOf(later, { ...calm, forecast: { ...calm.forecast, status } });
+    expect(name('not_yet_available')).toBe('Forecast later');
+    expect(name('unavailable')).toBe('No forecast');
+    expect(name('stale')).toBe('Old forecast');
+    expect(name('fresh')).toBe('Forecast gaps');
   });
 });

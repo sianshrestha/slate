@@ -6,6 +6,7 @@
 import { useSortable } from '@dnd-kit/sortable';
 import type { ScheduledShot, TimelineEntry } from '@slate/shared';
 import { ArrowDown, ArrowUp, GripVertical, X } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Button } from '../../components/ui/button';
 import { cn } from '../../lib/cn';
 import { ShotSummary } from './ShotSummary';
@@ -22,6 +23,8 @@ export interface ScheduleRowProps {
   last: boolean;
   /** Where a new shot that is dragged over the list would be added. */
   gap: 'above' | 'below' | null;
+  /** What the conditions check found about the shot. */
+  findings: ReactNode;
   /** Moves the shot up (-1) or down (1). */
   onMove: (step: -1 | 1) => void;
   /** Takes the shot off the day. */
@@ -35,7 +38,7 @@ export interface ScheduleRowProps {
  * @returns The row.
  */
 export function ScheduleRow(props: ScheduleRowProps) {
-  const { shot, entry, first, last, gap, onMove, onRemove } = props;
+  const { shot, entry, first, last, gap, findings, onMove, onRemove } = props;
   const { code, scene } = shot;
   const {
     attributes,
@@ -71,13 +74,14 @@ export function ScheduleRow(props: ScheduleRowProps) {
       </button>
       <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 py-2">
         <span className="font-mono text-data tabular-nums">{entry?.startTime}</span>
-        <span className="font-mono text-data font-semibold lg:min-w-12">{code}</span>
-        <span className="min-w-0 max-lg:basis-full lg:flex-1">
+        <span className="font-mono text-data font-semibold xl:min-w-12">{code}</span>
+        <span className="min-w-0 max-xl:basis-full xl:flex-1">
           <ShotSummary shot={shot} />
           <span className="block truncate text-body-sm text-text-muted">
             {scene.setting} · {scene.timeOfDay} · {scene.locationName}
           </span>
         </span>
+        {findings}
       </div>
       <div className="flex shrink-0">
         <Button

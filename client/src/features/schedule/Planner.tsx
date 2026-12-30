@@ -30,6 +30,9 @@ import { StatusChip } from '../../components/StatusChip';
 import { showToast } from '../../components/ui/toast';
 import { cn } from '../../lib/cn';
 import { countOf } from '../../lib/format';
+import { ConditionsPanel } from '../conditions/ConditionsPanel';
+import { isProblem } from '../conditions/findings';
+import { ShotFindings } from '../conditions/ShotFindings';
 import { SunBand } from '../conditions/SunBand';
 import { useConditions } from '../conditions/useConditions';
 import { useScenes } from '../scenes/useScenes';
@@ -41,6 +44,9 @@ import { useOrder } from './useOrder';
 
 /** ID of the area that takes new shots. */
 const SCHEDULE = 'schedule';
+
+/** The views of which phones show one at a time. */
+type View = 'schedule' | 'add' | 'conditions';
 
 /** A shot that is being dragged and the position it would get. */
 interface Drag {
@@ -80,19 +86,20 @@ export interface PlannerProps {
 }
 
 /**
- * Unscheduled shots beside the schedule; on phones one of them at a time. While a shot is dragged,
- * all times already show what a drop would lead to.
+ * Unscheduled shots, schedule and conditions; on phones one of them at a time. While a shot is
+ * dragged, all times already show what a drop would lead to. The warnings follow once it is saved,
+ * because the server checks them.
  *
  * @param props - The day.
- * @returns The two lists.
+ * @returns The planner.
  */
 export function Planner(props: PlannerProps) {
   const { day } = props;
   const scenes = useScenes(day.projectId);
   const conditions = useConditions(day.id);
-  const { shots, change } = useOrder(day);
+  const { shots, isSaving, change } = useOrder(day);
   const [drag, setDrag] = useState<Drag | null>(null);
-  const [view, setView] = useState<'schedule' | 'add'>('schedule');
+  const [view, setView] = useState<View>('schedule');
   const [spoken, setSpoken] = useState('');
   const scheduleHeading = useRef<HTMLHeadingElement>(null);
   const openHeading = useRef<HTMLHeadingElement>(null);
@@ -108,6 +115,27 @@ export function Planner(props: PlannerProps) {
 
   // After a failed check the cache still has the previous result, which may not fit the plan.
   const checked = conditions.isSuccess ? conditions.data : undefined;
+  const problemCount = checked?.warnings.filter(isProblem).length ?? 0;
+  const outdated = isSaving || drag !== null || conditions.isFetching;
+  const views: Record<View, string> = {
+    schedule: `Schedule (${shots.length})`,
+    add: `Add shots (${openCount})`,
+    conditions: problemCount > 0 ? `Conditions (${problemCount})` : 'Conditions',
+  };
+
+  /**
+   * Shows what the check found about a shot.
+   *
+   * @param shot - The shot.
+   * @returns The findings, or `null` if there are none.
+   */
+  const findingsOf = (shot: ScheduledShot) => {
+    const findings = checked?.warnings.filter(({ shotIds }) => shotIds.includes(shot.id)) ?? [];
+    if (!checked || findings.length === 0) return null;
+    return (
+      <ShotFindings code={shot.code} findings={findings} conditions={checked} outdated={outdated} />
+    );
+  };
 
   useEffect(() => {
     if (document.activeElement === document.body) nextFocus.current?.()?.focus();
@@ -231,7 +259,7 @@ export function Planner(props: PlannerProps) {
       {/* Keeps the lists from jumping down when the light arrives. */}
       {conditions.isPending && <div className="mb-6 h-12 md:h-13" />}
       <div role="group" aria-label="View" className="mb-4 flex gap-2 md:hidden">
-        {(['schedule', 'add'] as const).map((name) => (
+        {(['schedule', 'add', 'conditions'] as const).map((name) => (
           <button
             key={name}
             type="button"
@@ -244,14 +272,14 @@ export function Planner(props: PlannerProps) {
               setView(name);
             }}
           >
-            {name === 'schedule' ? `Schedule (${shots.length})` : `Add shots (${openCount})`}
+            {views[name]}
           </button>
         ))}
       </div>
-      <div className="grid items-start gap-6 md:grid-cols-5">
+      <div className="grid items-start gap-6 md:grid-cols-5 lg:grid-cols-12">
         <section
           className={cn(
-            'min-w-0 rounded-md md:col-span-2 md:bg-surface-sunken md:p-4',
+            'min-w-0 rounded-md md:col-span-2 lg:col-span-3 md:bg-surface-sunken md:p-4',
             view !== 'add' && 'max-md:hidden',
           )}
         >
@@ -277,7 +305,10 @@ export function Planner(props: PlannerProps) {
           )}
         </section>
         <section
-          className={cn('min-w-0 md:col-span-3 md:pt-4', view !== 'schedule' && 'max-md:hidden')}
+          className={cn(
+            'min-w-0 md:col-span-3 md:pt-4 lg:col-span-6',
+            view !== 'schedule' && 'max-md:hidden',
+          )}
         >
           <div className="mb-3 flex min-h-7 flex-wrap items-center gap-x-4 gap-y-1">
             <h2 ref={scheduleHeading} tabIndex={-1} className="text-h2">
@@ -314,6 +345,7 @@ export function Planner(props: PlannerProps) {
                           ? 'below'
                           : null
                   }
+                  findings={findingsOf(shot)}
                   onMove={(step) => {
                     move(shot, index + step);
                   }}
@@ -337,6 +369,15 @@ export function Planner(props: PlannerProps) {
               )}
             </ScheduleArea>
           </SortableContext>
+        </section>
+        <section
+          className={cn(
+            'min-w-0 rounded-md md:border md:bg-surface md:p-4 md:max-lg:order-first md:max-lg:col-span-5 lg:col-span-3',
+            view !== 'conditions' && 'max-md:hidden',
+          )}
+        >
+          <h2 className="mb-3 text-h2">Conditions</h2>
+          <ConditionsPanel query={conditions} entries={timeline.entries} outdated={outdated} />
         </section>
       </div>
       <DragOverlay dropAnimation={null}>
