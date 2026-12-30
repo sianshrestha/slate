@@ -28,3 +28,4 @@ and are not repeated here.
 | [0028](0028-timeline-in-real-minutes.md)                 | The timeline counts real minutes                              |
 | [0029](0029-how-conditions-are-checked.md)               | How light and weather are compared with the plan              |
 | [0030](0030-client-foundation.md)                        | Design tokens and the foundation of the client                |
+| [0031](0031-login-and-dialogs-in-the-client.md)          | Login state and dialogs in the client                         |
