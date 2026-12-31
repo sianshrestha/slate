@@ -3,6 +3,24 @@
 @import '@fontsource-variable/geist-mono';
 @import './tokens.css';
 
+/* From tablets up, and always on paper: an A4 page is narrower than a tablet. */
+@custom-variant wide {
+  @media (width >= 48rem), print {
+    @slot;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+
+  /* Browsers without margin boxes print no page numbers. */
+  @bottom-right {
+    content: 'Page ' counter(page) ' of ' counter(pages);
+    font: 9pt sans-serif;
+  }
+}
+
 @layer base {
   *,
   ::before,
@@ -19,6 +37,17 @@
     transition:
       background-color 200ms ease-out,
       color 200ms ease-out;
+  }
+
+  /* 15px of body text become 10.5pt. */
+  @media print {
+    html {
+      font-size: 15px;
+    }
+
+    body {
+      min-height: 0;
+    }
   }
 
   /* The page behind an open dialog stays where it is. */
