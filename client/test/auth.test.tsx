@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { api } from './helpers/api';
+import { api, heldAnswer } from './helpers/api';
 import { deutz, projectsAnswer } from './helpers/projects';
 import { renderApp } from './helpers/renderApp';
 import { loggedInAs, mira, refused } from './helpers/session';
@@ -65,10 +65,11 @@ describe('login', () => {
   it('sends the form once, however often it is submitted', async () => {
     loggedInAs(null);
     let calls = 0;
+    const held = heldAnswer();
     api.use(
       http.post('/api/auth/login', async () => {
         calls += 1;
-        await delay(100);
+        await held.answer;
         return refused();
       }),
     );
@@ -76,6 +77,7 @@ describe('login', () => {
     await fillLogin();
     await userEvent.keyboard('{Enter}');
     await userEvent.keyboard('{Enter}');
+    held.release();
     await screen.findByRole('alert');
     expect(calls).toBe(1);
   });
