@@ -7,6 +7,7 @@ import { Navigate, type RouteObject } from 'react-router';
 import { GuestOnly, RequireLogin } from '../features/auth/guards';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
+import { CallSheetPage } from '../features/callsheet/CallSheetPage';
 import { DayList } from '../features/days/DayList';
 import { ProjectPage } from '../features/projects/ProjectPage';
 import { ProjectsPage } from '../features/projects/ProjectsPage';
@@ -44,6 +45,7 @@ export const routes: RouteObject[] = [
                 ],
               },
               { path: 'projects/:projectId/days/:dayId', element: <DayPage /> },
+              { path: 'projects/:projectId/days/:dayId/sheet', element: <CallSheetPage /> },
               { path: '*', element: <NotFoundPage /> },
             ],
           },
