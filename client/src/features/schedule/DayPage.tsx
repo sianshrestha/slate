@@ -8,7 +8,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { NotFoundPage } from '../../app/ErrorPages';
 import { PageHeader } from '../../components/PageHeader';
 import { ErrorState, LoadingState } from '../../components/states';
-import { Button } from '../../components/ui/button';
+import { Button, buttonVariants } from '../../components/ui/button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { RequestError } from '../../lib/api';
 import { formatDay } from '../../lib/format';
@@ -57,7 +57,10 @@ export function DayPage() {
         All shoot days
       </Link>
       <PageHeader title={title}>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Link to="sheet" className={buttonVariants({ variant: 'primary' })}>
+            Call sheet
+          </Link>
           <Button
             onClick={() => {
               setOpen('edit');

@@ -19,11 +19,11 @@ export function AppShell() {
     <>
       <a
         href="#content"
-        className="sr-only rounded-sm bg-surface-inverse text-text-inverse focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:px-4 focus:py-3"
+        className="sr-only rounded-sm print:hidden bg-surface-inverse text-text-inverse focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:px-4 focus:py-3"
       >
         Skip to content
       </a>
-      <header className="border-b bg-surface">
+      <header className="border-b bg-surface print:hidden">
         <div className="mx-auto flex min-h-14 max-w-page items-center gap-4 px-4 md:gap-8 md:px-6 lg:px-8">
           <Link
             to="/"
@@ -52,7 +52,7 @@ export function AppShell() {
       <main
         id="content"
         tabIndex={-1}
-        className="mx-auto max-w-page px-4 py-6 outline-none md:px-6 md:py-8 lg:px-8"
+        className="mx-auto max-w-page px-4 py-6 outline-none md:px-6 md:py-8 lg:px-8 print:max-w-none print:p-0"
       >
         <Outlet />
       </main>

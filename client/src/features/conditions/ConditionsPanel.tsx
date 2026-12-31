@@ -12,11 +12,9 @@ import { StatusChip } from '../../components/StatusChip';
 import { Button } from '../../components/ui/button';
 import { cn } from '../../lib/cn';
 import { countOf } from '../../lib/format';
-import { placeOn, shownPeriod } from './band';
+import { shootHours } from './band';
 import { bySeverity, isProblem, nameOf, SEVERITY_VARIANTS } from './findings';
 import { LIGHT } from './SunBand';
-
-const HOUR_MS = 60 * 60 * 1000;
 
 /** Properties of {@link ConditionsPanel}. */
 export interface ConditionsPanelProps {
@@ -159,15 +157,7 @@ interface ForecastProps {
  */
 function Forecast(props: ForecastProps) {
   const { conditions, entries } = props;
-  const first = entries[0];
-  const last = entries.at(-1);
-  const period =
-    first && last
-      ? { start: Date.parse(first.start), end: Date.parse(last.end) }
-      : shownPeriod(conditions, entries);
-  const hours = conditions.forecast.hours.filter(({ start }) =>
-    placeOn(period, start, new Date(Date.parse(start) + HOUR_MS).toISOString()),
-  );
+  const hours = shootHours(conditions, entries);
   if (hours.length === 0) return null;
   return (
     <section>

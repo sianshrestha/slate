@@ -86,7 +86,7 @@ export function Toaster() {
   return (
     <div
       role="status"
-      className="pointer-events-none fixed inset-x-4 bottom-4 z-20 flex justify-center"
+      className="pointer-events-none fixed inset-x-4 bottom-4 z-20 flex justify-center print:hidden"
     >
       {toast && (
         <div

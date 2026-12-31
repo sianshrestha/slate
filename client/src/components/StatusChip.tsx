@@ -34,7 +34,7 @@ export function StatusChip(props: StatusChipProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-body-sm font-medium',
+        'inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-body-sm font-medium print:px-0',
         className,
       )}
     >

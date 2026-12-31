@@ -6,6 +6,7 @@
 import type { DayConditions, TimelineEntry } from '@slate/shared';
 
 const MARGIN_MS = 30 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
 
 /** A period in milliseconds. */
 export interface Period {
@@ -58,4 +59,26 @@ export function placeOn(
   if (to <= from) return null;
   const percent = (ms: number) => (ms / (shown.end - shown.start)) * 100;
   return { left: percent(from - shown.start), width: percent(to - from) };
+}
+
+/**
+ * Picks the forecast for the hours of the shoot, or from dawn to dusk while nothing is planned.
+ *
+ * @param conditions - Forecast and light of the day.
+ * @param entries - Times of the shots.
+ * @returns The hours in ascending order.
+ */
+export function shootHours(
+  conditions: DayConditions,
+  entries: TimelineEntry[],
+): DayConditions['forecast']['hours'] {
+  const first = entries[0];
+  const last = entries.at(-1);
+  const period =
+    first && last
+      ? { start: Date.parse(first.start), end: Date.parse(last.end) }
+      : shownPeriod(conditions, entries);
+  return conditions.forecast.hours.filter(({ start }) =>
+    placeOn(period, start, new Date(Date.parse(start) + HOUR_MS).toISOString()),
+  );
 }

@@ -31,3 +31,4 @@ and are not repeated here.
 | [0031](0031-login-and-dialogs-in-the-client.md)          | Login state and dialogs in the client                         |
 | [0032](0032-planning-a-day-in-the-client.md)             | Drag and drop, saving and messages in the day planner         |
 | [0033](0033-showing-light-and-weather.md)                | Light and weather in the planner and the list of days         |
+| [0034](0034-printing-the-call-sheet.md)                  | Printing the call sheet from the browser                      |

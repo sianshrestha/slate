@@ -95,6 +95,28 @@
   --slate-backdrop: rgb(15 13 10 / 60%);
 }
 
+/* On paper: black on white, readable from any printer. Icon and word carry the meaning. */
+@media print {
+  :root {
+    --slate-canvas: #ffffff;
+    --slate-surface-sunken: #eeeeee;
+    --slate-border: #999999;
+    --slate-text: #000000;
+    --slate-text-secondary: #333333;
+    --slate-golden-soft: #ffffff;
+    --slate-golden-ink: #000000;
+    --slate-danger: #000000;
+    --slate-danger-soft: #ffffff;
+    --slate-warning: #000000;
+    --slate-warning-soft: #ffffff;
+    --slate-info: #000000;
+    --slate-info-soft: #ffffff;
+    --slate-success: #000000;
+    --slate-success-soft: #ffffff;
+    --slate-shadow-card: none;
+  }
+}
+
 /* Colours and shadows change with the theme, so the utilities refer to the variables above. */
 @theme inline {
   /* Removes Tailwind's own palette: a colour that is not a token does not exist. */
@@ -200,4 +222,6 @@
 
   /* Widest content, 1280px. Spacing and breakpoints are Tailwind's defaults, which match the tokens. */
   --container-page: 80rem;
+  /* The call sheet on the screen, about the shape of A4. */
+  --container-sheet: 51.25rem;
 }
