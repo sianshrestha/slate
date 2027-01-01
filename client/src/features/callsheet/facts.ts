@@ -4,7 +4,7 @@
  * @packageDocumentation
  */
 import type { DayConditions, HourlyForecast, ShootDaySummary } from '@slate/shared';
-import { countOf } from '../../lib/format';
+import { countOf, formatMinutes } from '../../lib/format';
 
 /**
  * Says which of the project's shoot days this is.
@@ -66,11 +66,5 @@ export function sunTimes(sun: DayConditions['sun']): [name: string, time: string
  * @returns For example "5 shots · 4 h 15 min".
  */
 export function workload(count: number, minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  const duration = [
-    hours > 0 && `${hours}\u00a0h`,
-    (rest > 0 || hours === 0) && `${rest}\u00a0min`,
-  ];
-  return `${countOf(count, 'shot')} · ${duration.filter(Boolean).join(' ')}`;
+  return `${countOf(count, 'shot')} · ${formatMinutes(minutes)}`;
 }
