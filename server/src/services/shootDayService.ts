@@ -21,6 +21,7 @@ import type {
   ShootDayRow,
 } from '../repositories/shootDayRepository.js';
 import type { Ownership } from './ownership.js';
+import { toShot } from './shotService.js';
 
 /** Shoot day operations on behalf of a user. Data of other users is reported as not found. */
 export interface ShootDayService {
@@ -59,7 +60,7 @@ export function createShootDayService(days: ShootDayRepository, owned: Ownership
   const withShots = async (day: ShootDayRow): Promise<ShootDayWithShots> => {
     const shootDay = toShootDay(day);
     const rows = await days.listShots(day.id);
-    const shots = rows.map(({ shot, scene }) => ({ ...shot, scene }));
+    const shots = rows.map(({ shot, scene }) => ({ ...toShot(shot), scene }));
     return { ...shootDay, shots, timeline: computeTimeline(shootDay, shots) };
   };
 

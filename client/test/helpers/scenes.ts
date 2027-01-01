@@ -25,6 +25,7 @@ export const riverside: SceneWithShots = {
       estMinutes: 30,
       notes: 'Skyline in the back',
       status: 'DONE',
+      doneAt: '2026-12-13T08:30:00.000Z',
       scheduledOn: { dayId: `${ID}d1`, date: '2026-12-13' },
     },
     {
@@ -37,6 +38,7 @@ export const riverside: SceneWithShots = {
       estMinutes: 15,
       notes: null,
       status: 'PLANNED',
+      doneAt: null,
       scheduledOn: null,
     },
   ],
@@ -83,7 +85,13 @@ export function scenesAnswer(...initial: SceneWithShots[]): [string, unknown][] 
     }),
     http.post('/api/scenes/:id/shots', async ({ request, params }) => {
       const body = (await record(request)) as unknown as SceneWithShots['shots'][number];
-      const shot = { ...body, id: newId(), sceneId: String(params.id), scheduledOn: null };
+      const shot = {
+        ...body,
+        id: newId(),
+        sceneId: String(params.id),
+        doneAt: null,
+        scheduledOn: null,
+      };
       update((scene) =>
         scene.id === params.id ? { ...scene, shots: [...scene.shots, shot] } : scene,
       );

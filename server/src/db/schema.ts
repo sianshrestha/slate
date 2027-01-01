@@ -135,9 +135,12 @@ export const shots = pgTable(
     estMinutes: integer('est_minutes').notNull(),
     notes: text('notes'),
     status: shotStatus('status').notNull().default('PLANNED'),
+    /** When the shot was marked as done; the delay on set is measured from it. */
+    doneAt: timestamp('done_at', { withTimezone: true }),
   },
   (t) => [
     unique('shots_scene_code_unique').on(t.sceneId, t.code),
+    check('shots_done_at_only_if_done', sql`${t.doneAt} IS NULL OR ${t.status} = 'DONE'`),
     check(
       'shots_est_minutes_range',
       sql`${t.estMinutes} BETWEEN ${sql.raw(String(SHOT_MINUTES.min))} AND ${sql.raw(String(SHOT_MINUTES.max))}`,

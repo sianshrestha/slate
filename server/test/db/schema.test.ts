@@ -1,5 +1,5 @@
 /**
- * Database schema tests (T-DB-01 … T-DB-11): the constraints the API will rely on, checked against
+ * Database schema tests (T-DB-01 … T-DB-12): the constraints the API will rely on, checked against
  * real PostgreSQL SQL running in-process (PGlite) with the production migrations.
  */
 import { eq } from 'drizzle-orm';
@@ -119,6 +119,16 @@ describe('shots', () => {
     expect(error).toEqual({ code: UNIQUE_VIOLATION, constraint: 'shots_scene_code_unique' });
 
     await expect(insertShot(db, otherScene.id, { code: '4A' })).resolves.toBeDefined();
+  });
+
+  it('T-DB-12 keep a time of completion only for a shot that is done', async () => {
+    const { db } = testDb;
+    const { scene } = await sceneFixture();
+    const doneAt = new Date();
+
+    await insertShot(db, scene.id, { code: 'D', status: 'DONE', doneAt });
+    const error = await pgError(insertShot(db, scene.id, { code: 'P', doneAt }));
+    expect(error).toEqual({ code: CHECK_VIOLATION, constraint: 'shots_done_at_only_if_done' });
   });
 
   it('T-DB-06 apply defaults: STATIC movement, PLANNED status, random UUID', async () => {
