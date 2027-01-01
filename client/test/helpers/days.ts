@@ -5,6 +5,7 @@ import {
   type SceneWithShots,
   type ShootDay,
   type ShootDayWithShots,
+  type Shot,
 } from '@slate/shared';
 import { http, HttpResponse } from 'msw';
 import { api } from './api';
@@ -71,11 +72,12 @@ export function dayAnswer(...codes: string[]): [string, unknown][] {
   const calls: [string, unknown][] = [];
   let day: ShootDay | null = sunday;
   let ids = codes.map((code) => idOf(code));
+  const marks = new Map<string, Partial<Shot>>();
 
   const withShots = (current: ShootDay): ShootDayWithShots => {
     const shots = ids.flatMap((id) => {
       const shot = river.shots.find((candidate) => candidate.id === id);
-      return shot ? [{ ...shot, scene: river }] : [];
+      return shot ? [{ ...shot, ...marks.get(id), scene: river }] : [];
     });
     return { ...current, shots, timeline: computeTimeline(current, shots) };
   };
@@ -117,6 +119,13 @@ export function dayAnswer(...codes: string[]): [string, unknown][] {
     http.patch('/api/days/:id', async ({ request }) => {
       day = { ...sunday, ...((await record(request)) as Partial<ShootDay>) };
       return HttpResponse.json(day);
+    }),
+    http.patch('/api/shots/:id', async ({ request, params }) => {
+      const { status } = (await record(request)) as Pick<Shot, 'status'>;
+      const id = String(params.id);
+      marks.set(id, { status, doneAt: status === 'DONE' ? new Date().toISOString() : null });
+      const shot = river.shots.find((candidate) => candidate.id === id);
+      return HttpResponse.json({ ...shot, ...marks.get(id) });
     }),
     http.delete('/api/days/:id', async ({ request }) => {
       await record(request);

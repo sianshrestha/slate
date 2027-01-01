@@ -11,6 +11,7 @@ import { ErrorState, LoadingState } from '../../components/states';
 import { Button, buttonVariants } from '../../components/ui/button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { RequestError } from '../../lib/api';
+import { cn } from '../../lib/cn';
 import { formatDay } from '../../lib/format';
 import { DayDialog } from '../days/DayDialog';
 import { useDay, useDeleteDay, useUpdateDay } from '../days/useDays';
@@ -60,6 +61,9 @@ export function DayPage() {
         <div className="flex flex-wrap gap-2">
           <Link to="sheet" className={buttonVariants({ variant: 'primary' })}>
             Call sheet
+          </Link>
+          <Link to="onset" className={cn(buttonVariants())}>
+            On set
           </Link>
           <Button
             onClick={() => {
