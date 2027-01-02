@@ -3,6 +3,7 @@
  *
  * @packageDocumentation
  */
+import { fileURLToPath } from 'node:url';
 import { pino } from 'pino';
 import { createApp } from './app.js';
 import { loadConfig } from './config/env.js';
@@ -10,6 +11,9 @@ import { connectDatabase } from './db/client.js';
 import { createSessionStore } from './db/sessionStore.js';
 import { createForecastSource } from './integrations/openMeteo/forecast.js';
 import { createPlaceSearch } from './integrations/openMeteo/places.js';
+
+/** The built client. In development, Vite serves the client instead. */
+const CLIENT_DIRECTORY = fileURLToPath(new URL('../../client/dist', import.meta.url));
 
 const logger = pino();
 const clock = () => new Date();
@@ -28,6 +32,7 @@ try {
     forecasts: createForecastSource(config.openMeteoBaseUrl),
     clock,
     logger,
+    ...(config.nodeEnv === 'production' && { clientDirectory: CLIENT_DIRECTORY }),
   });
 
   const server = app.listen(config.port, (error) => {
@@ -35,7 +40,7 @@ try {
       logger.fatal({ err: error }, 'Could not start the server');
       process.exit(1);
     }
-    logger.info(`Slate API listening on http://localhost:${config.port}`);
+    logger.info(`Slate listening on http://localhost:${config.port}`);
   });
 
   const shutDown = () => {

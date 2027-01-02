@@ -24,7 +24,9 @@ const TEST_SECRET = 'test-secret-that-is-long-enough-for-anything';
  */
 export function createTestApp(
   database: TestDatabase,
-  overrides: Partial<Pick<AppDependencies, 'places' | 'forecasts' | 'clock'>> = {},
+  overrides: Partial<
+    Pick<AppDependencies, 'places' | 'forecasts' | 'clock' | 'clientDirectory'>
+  > = {},
 ): Express {
   const { db, client } = database;
   const logger = pino({ level: 'silent' });
