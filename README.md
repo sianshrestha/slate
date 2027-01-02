@@ -13,24 +13,21 @@ rain or wind. A phone-friendly on-set mode lets the crew tick off shots as they 
 Built for the course _Project: Java and Web Development_ (CSEBCSPJWD01) at IU International
 University of Applied Sciences.
 
-## Status
+![Day planner: the shots of a day with their times, a band with the light of the day, and a warning that shot 4C runs past sunset](docs/images/day-planner.png)
 
-In development. The API covers accounts, projects, scenes, shots, shoot days with their computed
-timeline, the daylight and weather check, and the place search. The user interface covers
-accounts, projects, scenes, shots, the day planner with its light and weather check, the
-printable call sheet, and the on-set mode for phones.
+## What it does
 
-## Stack
+- **Scenes and shots:** size, lens, movement, duration and notes for every shot.
+- **Day planner:** drag shots into order with the mouse, a finger or the keyboard. Times and wrap
+  follow at once.
+- **Light and weather:** warns about exterior day shots without daylight, night shots before dark, rain
+  and gusts, and shows which shots are in golden hour.
+- **Call sheet:** one page with everything the crew needs, made to be printed on A4.
+- **On set:** tick off shots on a phone and see how far the day is behind or ahead.
 
-| Part      | Technology                                                               |
-| --------- | ------------------------------------------------------------------------ |
-| `client/` | React 19, TypeScript, Vite, TanStack Query, dnd-kit, Tailwind CSS v4     |
-| `server/` | Node.js 24 LTS, Express 5, TypeScript, Drizzle ORM, PostgreSQL           |
-| `shared/` | Zod schemas, shared types, the shoot-day timeline                        |
-| Tooling   | npm workspaces, ESLint, Prettier, Husky, lint-staged, commitlint, Vitest |
-
-No third-party accounts or API keys are needed: Open-Meteo is keyless and is called only by the
-server.
+| Call sheet                                                                                                                | On set                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| <img src="docs/images/call-sheet.png" alt="Call sheet with call time, light, weather and the table of shots" width="480"> | <img src="docs/images/on-set.png" alt="On-set mode on a phone: 6 of 11 shots done, 12 minutes behind" width="240"> |
 
 ## Run it
 
@@ -43,8 +40,7 @@ docker compose up --build
 ```
 
 Then open <http://localhost:3000> and choose **Log in to the demo**. The first build takes a few
-minutes, because it also runs all tests. If port 3000 is taken, set another one:
-`SLATE_PORT=3001 docker compose up --build`.
+minutes, because it also runs all tests.
 
 `Ctrl+C` stops Slate and keeps the data. `docker compose down --volumes` also deletes the data.
 
@@ -77,17 +73,49 @@ way right now, which shows the on-set mode: six shots done, twelve minutes behin
 | `docker compose exec app node server/dist/db/seed.js`         | `npm run db:seed`            |
 | `docker compose exec app node server/dist/db/seed.js --today` | `npm run db:seed -- --today` |
 
-## Checks
+### If something does not work
+
+| Problem                                                     | Solution                                                                                                             |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `Cannot connect to the Docker daemon`                       | Start Docker Desktop and wait until it is running.                                                                   |
+| `port is already allocated` or `address already in use`     | Choose another port: `SLATE_PORT=3001 docker compose up --build`.                                                    |
+| Docker stops during the tests with `cannot allocate memory` | Give Docker at least 4 GB of memory (Docker Desktop: Settings, Resources).                                           |
+| The demo day is in the past                                 | Run the seed command above.                                                                                          |
+| Everybody is logged out after a restart of the container    | Expected. Set `SESSION_SECRET` to a random value of at least 32 characters to avoid it.                              |
+| `DATABASE_URL is not set`                                   | Without Docker: create `.env` from `.env.example` in the main folder.                                                |
+| `relation "users" does not exist` or a missing column       | Without Docker: run `npm run db:migrate`.                                                                            |
+| "Forecast later" or "No forecast"                           | The day is more than 14 days ahead, or Open-Meteo cannot be reached. Everything else works, including the sun times. |
+
+## Tests and checks
+
+Needs only Node.js 24: no database server, and no internet after `npm install`.
 
 ```bash
-npm test               # needs no database server and no internet
+npm install
+npm test                 # all tests
+npm run test:coverage    # the same with a coverage report in coverage/
 npm run lint
 npm run typecheck
 ```
 
-## Decisions
+The same checks run on every pull request.
 
-Architecture decision records live in [`docs/adr/`](docs/adr/).
+## How it is built
+
+| Part      | Technology                                                               |
+| --------- | ------------------------------------------------------------------------ |
+| `client/` | React 19, TypeScript, Vite, TanStack Query, dnd-kit, Tailwind CSS v4     |
+| `server/` | Node.js 24 LTS, Express 5, TypeScript, Drizzle ORM, PostgreSQL           |
+| `shared/` | Zod schemas, shared types, the shoot-day timeline                        |
+| Tooling   | npm workspaces, ESLint, Prettier, Husky, lint-staged, commitlint, Vitest |
+
+No third-party accounts or API keys are needed: Open-Meteo is keyless and is called only by the
+server.
+
+- [Architecture](docs/architecture.md): structure, data model, API and security
+- [Decision records](docs/adr/README.md): what was decided, why, and what was rejected
+
+Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
 
 ## Licence
 
