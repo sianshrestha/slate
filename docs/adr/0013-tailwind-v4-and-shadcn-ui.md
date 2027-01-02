@@ -1,6 +1,6 @@
 # ADR-0013: Tailwind CSS v4 and shadcn/ui
 
-- **Status:** Accepted; dialogs use the browser's own element, see ADR-0031
+- **Status:** Accepted; built without Radix, see the details below
 - **Date:** 2026-11-19
 
 ## Context
@@ -14,6 +14,13 @@ Tailwind CSS v4 for styling and shadcn/ui for components. Mobile-first breakpoin
 responsive intent readable in the markup. shadcn/ui components are copied into the repository, so
 they are owned, editable code built on accessible Radix primitives. They are re-themed with the
 Slate design tokens and never left at their defaults.
+
+## Details settled during implementation
+
+- **The components follow the pattern of shadcn/ui, but none is built on Radix.** Variants and class
+  names work as in shadcn/ui, and the code is in `client/src/components/ui`. Where Radix would have
+  been needed, the browser already has an accessible element: `<dialog>`, `<select>`, `<button>`. The
+  first reason was the content security policy (ADR-0031).
 
 ## Alternatives considered
 

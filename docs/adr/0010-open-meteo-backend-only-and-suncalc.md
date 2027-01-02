@@ -18,6 +18,15 @@ the grader will not register for any third-party service, so no API key or accou
   `forecast.status` so the UI never presents stale data as fresh (an explicit anti-goal of the
   product).
 
+## Details settled during implementation
+
+- **Forecasts are offered up to 14 days ahead,** not 16, because the end of Open-Meteo's forecast has
+  gaps (ADR-0029).
+- **Forecasts are requested in UTC.** The timezone of a shoot day comes from the place search, which
+  uses Open-Meteo as well. Local times are calculated by Slate itself (ADR-0028), so they are right
+  on days with a clock change.
+- **Place searches are cached for 60 minutes too,** in memory. Forecasts are cached in the database.
+
 ## Alternatives considered
 
 - **OpenWeatherMap / WeatherAPI:** require API keys.

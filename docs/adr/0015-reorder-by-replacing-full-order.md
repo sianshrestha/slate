@@ -11,7 +11,7 @@ must never end up in a partial state.
 ## Decision
 
 `PUT /days/:dayId/shots` with `{ shotIds: string[] }` replaces the day's whole order in one
-transaction. A day holds fewer than 50 shots, so the payload size is irrelevant.
+transaction. A day holds at most 200 shots, so the payload size is irrelevant.
 
 ## Alternatives considered
 
