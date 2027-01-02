@@ -1,7 +1,8 @@
+import { DEMO_LOGIN } from '@slate/shared';
 import { screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api, heldAnswer } from './helpers/api';
 import { deutz, projectsAnswer } from './helpers/projects';
 import { renderApp } from './helpers/renderApp';
@@ -98,6 +99,39 @@ describe('login', () => {
     projectsAnswer(deutz);
     renderApp('/login');
     expect(await screen.findByText(deutz.title)).toBeVisible();
+  });
+});
+
+describe('demo account', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('T-UI-92 is shown and opened with one click', async () => {
+    loggedInAs(null);
+    projectsAnswer(deutz);
+    let sent: unknown;
+    api.use(
+      http.post('/api/auth/login', async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json(mira);
+      }),
+    );
+    renderApp('/login');
+    expect(await screen.findByText(DEMO_LOGIN.password)).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Log in to the demo' }));
+    expect(await screen.findByText(deutz.title)).toBeVisible();
+    expect(sent).toEqual(DEMO_LOGIN);
+  });
+
+  it.each([
+    ['not offered by an ordinary build', undefined, 0],
+    ['offered by a build for the demo', 'true', 1],
+  ])('T-UI-93 is %s', async (_case, flag, expected) => {
+    loggedInAs(null);
+    vi.stubEnv('DEV', false);
+    vi.stubEnv('VITE_DEMO_LOGIN', flag);
+    renderApp('/login');
+    await screen.findByLabelText('E-mail');
+    expect(screen.queryAllByText('Just looking?')).toHaveLength(expected);
   });
 });
 
