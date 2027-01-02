@@ -9,6 +9,7 @@
     "dev": "tsx watch --conditions=source --env-file-if-exists=../.env src/index.ts",
     "db:generate": "NODE_OPTIONS=--conditions=source drizzle-kit generate",
     "db:migrate": "tsx --conditions=source --env-file-if-exists=../.env src/db/migrate.ts",
+    "db:seed": "tsx --conditions=source --env-file-if-exists=../.env src/db/seed.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
