@@ -15,7 +15,7 @@ University of Applied Sciences.
 
 ## Status
 
-Early development. The API covers accounts, projects, scenes, shots, shoot days with their computed
+In development. The API covers accounts, projects, scenes, shots, shoot days with their computed
 timeline, the daylight and weather check, and the place search. The user interface covers
 accounts, projects, scenes, shots, the day planner with its light and weather check, the
 printable call sheet, and the on-set mode for phones.
@@ -32,25 +32,57 @@ printable call sheet, and the on-set mode for phones.
 No third-party accounts or API keys are needed: Open-Meteo is keyless and is called only by the
 server.
 
-## Setup
+## Run it
 
-Setup instructions are coming with the first runnable version (Docker Compose and a local
-Node.js + PostgreSQL path).
+### With Docker
 
-Requirements so far: Node.js 24 LTS (see `.nvmrc`) and npm.
+Needs only Docker (Docker Desktop, or Docker Engine with Compose).
+
+```bash
+docker compose up --build
+```
+
+Then open <http://localhost:3000> and choose **Log in to the demo**. The first build takes a few
+minutes, because it also runs all tests. If port 3000 is taken, set another one:
+`SLATE_PORT=3001 docker compose up --build`.
+
+`Ctrl+C` stops Slate and keeps the data. `docker compose down --volumes` also deletes the data.
+
+### Without Docker
+
+Needs Node.js 24 LTS (see `.nvmrc`) and PostgreSQL with an empty database, e.g. from
+`createdb slate`.
 
 ```bash
 npm install
-npm run lint
-npm run typecheck
-npm test             # needs no database server and no internet
+cp .env.example .env   # then set DATABASE_URL to your database
+npm run db:migrate
+npm run db:seed        # demo account and project
+npm run dev            # app on http://localhost:5173, API on http://localhost:3000
 ```
 
-For development, with PostgreSQL running and the values of `.env.example` copied to `.env`:
+Run `npm run db:migrate` again after every update.
+
+### Demo account
+
+E-mail `demo@slate.test`, password `last-train-to-deutz`. It contains the short film _Last Train to
+Deutz_ with a shoot day on one of the next Saturdays. Shot 4C runs past sunset on purpose: drag
+scene 4 in front of scene 2, and the warning disappears.
+
+The seed command restores the demo project and gives it a new date. With `--today` the day is under
+way right now, which shows the on-set mode: six shots done, twelve minutes behind.
+
+| With Docker                                                   | Without Docker               |
+| ------------------------------------------------------------- | ---------------------------- |
+| `docker compose exec app node server/dist/db/seed.js`         | `npm run db:seed`            |
+| `docker compose exec app node server/dist/db/seed.js --today` | `npm run db:seed -- --today` |
+
+## Checks
 
 ```bash
-npm run db:migrate
-npm run dev          # app on http://localhost:5173, API on http://localhost:3000
+npm test               # needs no database server and no internet
+npm run lint
+npm run typecheck
 ```
 
 ## Decisions

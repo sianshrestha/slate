@@ -1,0 +1,10 @@
+# Only what the image needs. Local builds and packages are for another system.
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+coverage
+
+# Hidden files: Git, editor and tool settings, and above all secrets in `.env`.
+.*
+**/.env*
+**/.DS_Store

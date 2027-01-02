@@ -1,5 +1,6 @@
 # Runs the same checks as the local commands on every pull request and on main.
-# Needs no secrets, no database server and no network access beyond npm.
+# Needs no secrets. The checks use no database server and no network access beyond npm; a second job
+# starts Slate with Docker as the README describes.
 name: CI
 
 on:
@@ -50,3 +51,24 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  docker:
+    name: Start with Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build and start Slate with its database
+        run: docker compose up --build --wait --wait-timeout 120
+
+      - name: Open the app and log in with the demo account
+        run: |
+          curl --fail --silent --show-error http://localhost:3000/login | grep '<title>Slate</title>'
+          curl --fail --silent --show-error http://localhost:3000/api/auth/login \
+            --json '{"email":"demo@slate.test","password":"last-train-to-deutz"}' | grep 'demo@slate.test'
+
+      - name: Show the log
+        if: failure()
+        run: docker compose logs

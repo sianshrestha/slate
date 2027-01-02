@@ -1,0 +1,35 @@
+# Starts Slate with its database: `docker compose up --build`, then open http://localhost:3000.
+name: slate
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: slate
+      # Only reachable from the app container: the port is not published.
+      POSTGRES_PASSWORD: slate
+      POSTGRES_DB: slate
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: while the database is being created, it answers on the local socket only.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U slate -d slate']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://slate:slate@db:5432/slate
+      # Optional: a random value of at least 32 characters keeps logins across restarts.
+      SESSION_SECRET: ${SESSION_SECRET:-}
+    ports:
+      # Only this computer can open it. Another port: SLATE_PORT=3001 docker compose up
+      - '127.0.0.1:${SLATE_PORT:-3000}:3000'
+
+volumes:
+  db-data:

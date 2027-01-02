@@ -34,3 +34,4 @@ and are not repeated here.
 | [0033](0033-showing-light-and-weather.md)                | Light and weather in the planner and the list of days         |
 | [0034](0034-printing-the-call-sheet.md)                  | Printing the call sheet from the browser                      |
 | [0035](0035-progress-on-set.md)                          | Progress on set                                               |
+| [0036](0036-what-the-docker-image-does.md)               | What happens when Slate starts with Docker                    |
