@@ -4,6 +4,7 @@ import {
   projectSummarySchema,
   sceneSchema,
   sceneWithShotsSchema,
+  shootDayWithShotsSchema,
   shotSchema,
 } from '@slate/shared';
 import type { Express } from 'express';
@@ -185,11 +186,54 @@ describe('shots', () => {
       notes: null,
     });
 
-    const done = await mira.agent.patch(`/api/shots/${shot.id}`).send({ status: 'DONE' });
-    expect(done.body).toEqual({ ...shot, status: 'DONE' });
+    const changed = await mira.agent.patch(`/api/shots/${shot.id}`).send({ lensMm: 50 });
+    expect(changed.body).toEqual({ ...shot, lensMm: 50 });
 
     await mira.agent.delete(`/api/shots/${shot.id}`).expect(204);
     await mira.agent.delete(`/api/shots/${shot.id}`).expect(404);
+  });
+
+  it('T-SET-01: remembers when a shot was done until its status changes', async () => {
+    const { scene, shot, day } = await plan();
+    await scheduleShot(database.db, day.id, shot.id, 0);
+    const change = async (body: object) => {
+      const response = await mira.agent.patch(`/api/shots/${shot.id}`).send(body).expect(200);
+      return shotSchema.strict().parse(response.body);
+    };
+
+    const before = new Date().toISOString();
+    const done = await change({ status: 'DONE' });
+    expect(done.status).toBe('DONE');
+    expect(done.doneAt! >= before).toBe(true);
+    expect(done.doneAt! <= new Date().toISOString()).toBe(true);
+
+    // The dialog sends all fields again.
+    expect(await change({ notes: 'Good take', status: 'DONE' })).toMatchObject({
+      notes: 'Good take',
+      doneAt: done.doneAt,
+    });
+    const planned = await mira.agent.get(`/api/days/${day.id}`).expect(200);
+    expect(shootDayWithShotsSchema.parse(planned.body).shots[0]?.doneAt).toBe(done.doneAt);
+    const listed = await mira.agent.get(`/api/projects/${scene.projectId}/scenes`).expect(200);
+    expect(sceneWithShotsSchema.array().parse(listed.body)[0]?.shots[0]?.doneAt).toBe(done.doneAt);
+
+    expect(await change({ status: 'CUT' })).toMatchObject({ status: 'CUT', doneAt: null });
+    await change({ status: 'DONE' });
+    expect(await change({ status: 'PLANNED' })).toMatchObject({ status: 'PLANNED', doneAt: null });
+
+    const added = await mira.agent
+      .post(`/api/scenes/${scene.id}/shots`)
+      .send({ ...SHOT, code: '4B', status: 'DONE' })
+      .expect(201);
+    expect(shotSchema.parse(added.body).doneAt).not.toBeNull();
+  });
+
+  it('T-SET-02: ignores a time sent by the client', async () => {
+    const { shot } = await plan();
+    const response = await mira.agent
+      .patch(`/api/shots/${shot.id}`)
+      .send({ status: 'DONE', doneAt: '2020-01-01T00:00:00.000Z' });
+    expect(shotSchema.parse(response.body).doneAt! > '2026').toBe(true);
   });
 
   it('T-VAL-01: answers 0 minutes with 400 and names the field', async () => {

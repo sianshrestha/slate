@@ -24,7 +24,8 @@ export function useOrder(day: ShootDayWithShots) {
   const client = useQueryClient();
   const key = dayKey(day.id);
   const [unsaved, setUnsaved] = useState<ScheduledShot[] | null>(null);
-  const isLast = () => client.isMutating({ mutationKey: key }) === 1;
+  // `exact`, because a shot being ticked off on set has a key that starts the same.
+  const isLast = () => client.isMutating({ mutationKey: key, exact: true }) === 1;
 
   const { mutate } = useMutation({
     mutationKey: key,

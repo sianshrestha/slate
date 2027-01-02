@@ -1,0 +1,2 @@
+ALTER TABLE "shots" ADD COLUMN "done_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "shots" ADD CONSTRAINT "shots_done_at_only_if_done" CHECK ("shots"."done_at" IS NULL OR "shots"."status" = 'DONE');

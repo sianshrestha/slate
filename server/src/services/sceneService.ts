@@ -15,6 +15,7 @@ import { ConflictError, NotFoundError } from '../errors.js';
 import type { SceneRepository } from '../repositories/sceneRepository.js';
 import type { ShotRepository } from '../repositories/shotRepository.js';
 import type { Ownership } from './ownership.js';
+import { toShot } from './shotService.js';
 
 /** Scene operations on behalf of a user. Data of other users is reported as not found. */
 export interface SceneService {
@@ -52,7 +53,7 @@ export function createSceneService(
         sceneRows.map((scene) => [scene.id, []]),
       );
       for (const shot of shotRows.sort((a, b) => compareSlateCodes(a.code, b.code))) {
-        shotsByScene.get(shot.sceneId)?.push(shot);
+        shotsByScene.get(shot.sceneId)?.push(toShot(shot));
       }
       return sceneRows
         .sort((a, b) => compareSlateCodes(a.number, b.number))

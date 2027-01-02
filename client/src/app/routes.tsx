@@ -9,6 +9,7 @@ import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
 import { CallSheetPage } from '../features/callsheet/CallSheetPage';
 import { DayList } from '../features/days/DayList';
+import { OnSetPage } from '../features/onset/OnSetPage';
 import { ProjectPage } from '../features/projects/ProjectPage';
 import { ProjectsPage } from '../features/projects/ProjectsPage';
 import { SceneList } from '../features/scenes/SceneList';
@@ -46,6 +47,7 @@ export const routes: RouteObject[] = [
               },
               { path: 'projects/:projectId/days/:dayId', element: <DayPage /> },
               { path: 'projects/:projectId/days/:dayId/sheet', element: <CallSheetPage /> },
+              { path: 'projects/:projectId/days/:dayId/onset', element: <OnSetPage /> },
               { path: '*', element: <NotFoundPage /> },
             ],
           },

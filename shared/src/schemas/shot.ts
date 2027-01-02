@@ -49,6 +49,8 @@ export const shotSchema = z.object({
   estMinutes: z.int(),
   notes: z.string().nullable(),
   status: z.enum(SHOT_STATUSES),
+  /** When the shot was marked as done; `null` for every other status. Set by the server. */
+  doneAt: z.iso.datetime().nullable(),
 });
 
 /** Validated data of a new shot. */

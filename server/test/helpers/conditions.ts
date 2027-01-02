@@ -62,6 +62,7 @@ export function buildDay(
       estMinutes: plan.minutes ?? 30,
       notes: null,
       status: plan.status ?? 'PLANNED',
+      doneAt: null,
       scene,
     };
   });

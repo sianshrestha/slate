@@ -32,3 +32,4 @@ and are not repeated here.
 | [0032](0032-planning-a-day-in-the-client.md)             | Drag and drop, saving and messages in the day planner         |
 | [0033](0033-showing-light-and-weather.md)                | Light and weather in the planner and the list of days         |
 | [0034](0034-printing-the-call-sheet.md)                  | Printing the call sheet from the browser                      |
+| [0035](0035-progress-on-set.md)                          | Progress on set                                               |
