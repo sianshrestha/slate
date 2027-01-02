@@ -3,6 +3,7 @@
  *
  * @packageDocumentation
  */
+export * from './demo.js';
 export * from './enums.js';
 export * from './localTime.js';
 export * from './schemas/auth.js';

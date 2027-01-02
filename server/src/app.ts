@@ -23,6 +23,7 @@ import type { PlaceSearch } from './integrations/openMeteo/places.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { requireAuth } from './middleware/requireAuth.js';
 import { sessionMiddleware } from './middleware/session.js';
+import { webApp } from './middleware/webApp.js';
 import { createProjectRepository } from './repositories/projectRepository.js';
 import { createSceneRepository } from './repositories/sceneRepository.js';
 import { createShootDayRepository } from './repositories/shootDayRepository.js';
@@ -57,6 +58,8 @@ export interface AppDependencies {
   clock: () => Date;
   /** Application log. */
   logger: Logger;
+  /** Folder with the built client to serve; without it, only the API is available. */
+  clientDirectory?: string;
 }
 
 /**
@@ -66,7 +69,8 @@ export interface AppDependencies {
  * @returns The Express app, not yet listening.
  */
 export function createApp(deps: AppDependencies): Express {
-  const { db, sessionStore, sessionSecret, places, forecasts, clock, logger } = deps;
+  const { db, sessionStore, sessionSecret, places, forecasts, clock, logger, clientDirectory } =
+    deps;
   const app = express();
 
   app.use(
@@ -142,6 +146,7 @@ export function createApp(deps: AppDependencies): Express {
   });
 
   app.use('/api', api);
+  if (clientDirectory !== undefined) app.use(webApp(clientDirectory));
   app.use(errorHandler(logger));
   return app;
 }

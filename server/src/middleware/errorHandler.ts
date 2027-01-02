@@ -38,6 +38,11 @@ function toResponse(error: unknown): { status: number; body: ApiError } {
     const { status, code, message, details } = error;
     return { status, body: { error: { code, message, ...(details && { details }) } } };
   }
+  if (error instanceof URIError) {
+    // Express could not decode the address, e.g. `/projects/%E0`.
+    const message = 'The address is not valid.';
+    return { status: 400, body: { error: { code: 'BAD_REQUEST', message } } };
+  }
   const status = bodyParserStatus(error);
   if (status !== undefined) {
     const message = status === 413 ? 'The request is too large.' : 'The request is not valid JSON.';

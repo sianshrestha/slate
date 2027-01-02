@@ -23,6 +23,7 @@ and are not repeated here.
 | [0017](0017-docker-compose-primary-run-path.md)          | Docker Compose as the primary run path                        |
 | [0018](0018-optimistic-updates-with-tanstack-query.md)   | Optimistic updates via TanStack Query                         |
 | [0019](0019-git-workflow.md)                             | Feature branches, pull requests, Conventional Commits         |
+| [0025](0025-demo-day-relative-to-sunset.md)              | The demo day is planned around the sunset                     |
 | [0026](0026-tooling-versions.md)                         | Node.js 24 LTS, TypeScript 6.0, ESLint 10                     |
 | [0027](0027-times-of-a-shoot-day.md)                     | Times of a shoot day belong to the date of the call           |
 | [0028](0028-timeline-in-real-minutes.md)                 | The timeline counts real minutes                              |
@@ -33,3 +34,4 @@ and are not repeated here.
 | [0033](0033-showing-light-and-weather.md)                | Light and weather in the planner and the list of days         |
 | [0034](0034-printing-the-call-sheet.md)                  | Printing the call sheet from the browser                      |
 | [0035](0035-progress-on-set.md)                          | Progress on set                                               |
+| [0036](0036-what-the-docker-image-does.md)               | What happens when Slate starts with Docker                    |

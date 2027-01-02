@@ -29,8 +29,10 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "build": "npm run build --workspaces --if-present",
+    "start": "npm run start -w @slate/server",
     "db:generate": "npm run db:generate -w @slate/server",
     "db:migrate": "npm run db:migrate -w @slate/server",
+    "db:seed": "npm run db:seed -w @slate/server --",
     "prepare": "husky"
   },
   "lint-staged": {

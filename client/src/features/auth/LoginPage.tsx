@@ -11,6 +11,7 @@ import { Button } from '../../components/ui/button';
 import { FormError, PasswordField, TextField } from '../../components/ui/field';
 import { showError } from '../../lib/formErrors';
 import { AuthPage } from './AuthPage';
+import { DemoHint } from './DemoHint';
 import { useLogin } from './useAuth';
 
 /**
@@ -67,6 +68,13 @@ export function LoginPage() {
           Log in
         </Button>
       </form>
+      <DemoHint
+        pending={isSubmitting}
+        onUse={(demo) => {
+          form.reset(demo);
+          void submit();
+        }}
+      />
     </AuthPage>
   );
 }
